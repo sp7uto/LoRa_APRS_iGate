@@ -12,7 +12,7 @@
 extern Configuration Config;
 
 // Apply a posted config form (urlencoded or multipart) to Config + persist.
-extern bool applyConfigForm(const String &contentType, const String &body);
+extern bool applyConfigForm(const String &contentType, const String &body, String &validationError);
 
 // Set by POST /action?type=send-beacon; netTask sends an APRS-IS beacon and clears it.
 extern volatile bool g_beaconNow;
@@ -287,7 +287,8 @@ static void handleConfigPost(EthernetClient &c, const Request &req) {
     }
     Serial.printf("[web] POST /configuration.json: %d bytes (%s)\n",
                   (int)body.length(), req.contentType.c_str());
-    if (applyConfigForm(req.contentType, body)) {
+    String validationError;
+    if (applyConfigForm(req.contentType, body, validationError)) {
         sendStatus(c, 302, "Found");
         c.print("Location: /?success=1\r\n");
         c.print("Content-Length: 0\r\nConnection: close\r\n\r\n");
@@ -296,7 +297,8 @@ static void handleConfigPost(EthernetClient &c, const Request &req) {
         Serial.println("[web] config saved -> reboot");
         rp2040.restart();
     } else {
-        sendText(c, 500, "Internal Server Error", "text/plain", "could not save config");
+        if (validationError.length()) sendText(c, 400, "Bad Request", "text/plain", validationError);
+        else sendText(c, 500, "Internal Server Error", "text/plain", "could not save config");
         c.flush();
     }
 }

@@ -2,6 +2,25 @@
 
 let currentSettings = null;
 
+function callsignInputOK(value, allowEmpty = false) {
+    return typeof value === "string" && (allowEmpty || value.length > 0) && !/[^A-Za-z0-9-]/.test(value);
+}
+
+const callsignError = "Callsign: letters, digits and hyphen only. No spaces.";
+for (const id of ["callsign", "tacticalCallsign"]) {
+    const field = document.getElementById(id);
+    field.addEventListener("input", () => {
+        field.setCustomValidity(callsignInputOK(field.value, id === "tacticalCallsign") ? "" : callsignError);
+    });
+    field.addEventListener("paste", event => {
+        const pasted = event.clipboardData?.getData("text");
+        if (pasted && !callsignInputOK(pasted, true)) {
+            event.preventDefault();
+            alert(callsignError);
+        }
+    });
+}
+
 function backupSettings() {
     const data =
         "data:text/json;charset=utf-8," +
@@ -30,9 +49,18 @@ document.querySelector("input[type=file]").onchange = function () {
     const reader = new FileReader();
     reader.readAsText(file);
     reader.onload = () => {
-        const data = JSON.parse(reader.result);
-
-        loadSettings(data);
+        try {
+            const data = JSON.parse(reader.result);
+            if (!callsignInputOK(data.callsign) || !callsignInputOK(data.tacticalCallsign ?? "", true)) {
+                alert("Restore rejected. " + callsignError + " Correct the JSON in the configuration generator first.");
+                return;
+            }
+            loadSettings(data);
+        } catch (err) {
+            alert("Invalid configuration JSON.");
+        } finally {
+            document.querySelector("input[type=file]").value = "";
+        }
     };
 };
 
@@ -62,7 +90,11 @@ function loadSettings(settings) {
     currentSettings = settings;
     // General
     document.getElementById("callsign").value                           = settings.callsign;
-    document.getElementById("tacticalCallsign").value                   = settings.tacticalCallsign;
+    document.getElementById("tacticalCallsign").value                   = settings.tacticalCallsign ?? "";
+    for (const id of ["callsign", "tacticalCallsign"]) {
+        const raw = settings[id] ?? "";
+        document.getElementById(id).setCustomValidity(callsignInputOK(raw, id === "tacticalCallsign") ? "" : callsignError);
+    }
     document.getElementById("beacon.comment").value                     = settings.beacon.comment;
     document.getElementById("beacon.rfCommentEveryXBeacons").value      = settings.beacon.rfCommentEveryXBeacons;
     document.getElementById("beacon.path").value                        = settings.beacon.path;
@@ -605,10 +637,29 @@ form.addEventListener("submit", async (event) => {
     document.getElementById("wifi.APs").value =
         document.querySelectorAll(".network").length;
 
-    fetch(form.action, {
-        method: form.method,
-        body: new FormData(form),
-    });
+    for (const id of ["callsign", "tacticalCallsign"]) {
+        const field = document.getElementById(id);
+        if (!callsignInputOK(field.value, id === "tacticalCallsign")) {
+            field.setCustomValidity(callsignError);
+            field.reportValidity();
+            return;
+        }
+    }
+    try {
+        // The successful save replies with a redirect and reboots the board.
+        const response = await fetch(form.action, {
+            method: form.method,
+            body: new FormData(form),
+            redirect: "manual",
+        });
+        if (response.type !== "opaqueredirect" && !response.ok) {
+            alert(response.status === 400 ? await response.text() : "Save failed (HTTP " + response.status + ").");
+            return;
+        }
+    } catch (err) {
+        alert("Connection lost during save. The result is unknown; reconnect and verify before retrying.");
+        return;
+    }
 
     saveModal.show();
 

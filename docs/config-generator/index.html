@@ -13,7 +13,7 @@
 <div id="editFields"></div>
 <section><h2 data-pl="Podsumowanie zmian" data-en="Review changes">Podsumowanie zmian</h2><label class="check"><input type="checkbox" id="editConfirmRF"><span data-pl="Potwierdzam ustawienia RF, właściwą antenę i uprawnienia do nadawania (jeśli TX aktywny)." data-en="I confirm RF settings, antenna and authorization to transmit (if TX enabled).">Potwierdzam ustawienia RF, właściwą antenę i uprawnienia do nadawania (jeśli TX aktywny).</span></label><pre id="editDiff"></pre><output id="editResult" role="status"></output><div class="buttons"><button type="button" id="reviewEdit" class="primary" data-pl="Sprawdź zmiany" data-en="Validate changes">Sprawdź zmiany</button><button type="button" id="downloadEdit" disabled data-pl="Pobierz zmodyfikowany JSON" data-en="Download modified JSON">Pobierz zmodyfikowany JSON</button></div><p class="muted" data-pl="Hasła w JSON są jawne — zachowaj plik prywatnie. Przywróć w urządzeniu dopiero po wykonaniu kopii i sprawdzeniu ustawień." data-en="Passwords are plaintext in JSON — keep the file private. Restore on the device only after backup and review.">Hasła w JSON są jawne — zachowaj plik prywatnie. Przywróć w urządzeniu dopiero po wykonaniu kopii i sprawdzeniu ustawień.</p></section></div><form id="form" autocomplete="off">
 <section><h2 data-pl="1. Stacja" data-en="1. Station">1. Stacja</h2><div class="grid">
-<label><span data-pl="Znak (z -10)" data-en="Callsign (with -10)">Znak (z -10)</span><input id="callsign" placeholder="SP0ABC-10" required></label>
+<label><span data-pl="Znak (z -10)" data-en="Callsign (with -10)">Znak (z -10)</span><input id="callsign" placeholder="SP0ABC-10" spellcheck="false" required><small data-pl="Bez spacji, również na początku i końcu." data-en="No spaces, including leading or trailing spaces.">Bez spacji, również na początku i końcu.</small></label>
 <label><span data-pl="Twój APRS-IS passcode" data-en="Your APRS-IS passcode">Twój APRS-IS passcode</span><input id="passcode" type="password" inputmode="numeric" required></label>
 <label><span data-pl="Szerokość geograficzna" data-en="Latitude">Szerokość geograficzna</span><input id="lat" type="text" placeholder="51.590333 / 51°35.42′ N" spellcheck="false" required></label>
 <label><span data-pl="Długość geograficzna" data-en="Longitude">Długość geograficzna</span><input id="lon" type="text" placeholder="18.737 / 18°44′13.2″ E" spellcheck="false" required></label></div>
@@ -60,8 +60,11 @@ function parseCoordinate(raw,axis){
  return value===0?0:(sign==="-"||hem==="S"||hem==="W"?-value:value);
 }
 
+function callsignInputOK(value,allowEmpty=false){return typeof value==="string"&&(allowEmpty||value.length>0)&&!/[^A-Za-z0-9-]/.test(value)}
+const callsignError="Znak: litery, cyfry i myślnik; bez spacji / Callsign: letters, digits and hyphen only; no spaces.";
 function buildConfig(v){
-  const c=copy(DEFAULTS), call=v.callsign.trim().toUpperCase();
+  requireValue(callsignInputOK(v.callsign),callsignError);
+  const c=copy(DEFAULTS), call=v.callsign.toUpperCase();
   requireValue(/^[A-Z0-9]{3,6}-10$/.test(call)&&/[A-Z]/.test(call)&&/[0-9]/.test(call)&&!/^N[O0]CALL/.test(call),"Znak bramki: poprawny znak z SSID -10 / Valid callsign with -10.");
   const latitude=parseCoordinate(v.lat,"lat"),longitude=parseCoordinate(v.lon,"lon");
   requireValue(/^\d{1,5}$/.test(v.passcode)&&+v.passcode<=32767,"Podaj własny APRS-IS passcode / Enter your APRS-IS passcode.");
@@ -123,6 +126,7 @@ function applyProfile(c,mode){
  if(mode==="backup"||digiOnly)c.wifi.aprsFailover=false;
 }
 function validateEdited(original,c,confirmRF){
+ requireValue(callsignInputOK(c.callsign)&&callsignInputOK(c.tacticalCallsign??"",true),callsignError);
  const d=diffConfig(original,c);
  const touched=p=>d.some(x=>x.path===p||x.path.startsWith(p+".")||p.startsWith(x.path+"."));
  const apChanged=touched("wifi.AP");
@@ -154,7 +158,7 @@ function validateEdited(original,c,confirmRF){
  return d;
 }
 
-if(typeof module!=="undefined")module.exports={buildConfig,ipv4,staticOK,parseBackup,diffConfig,upgradeWiFi,applyProfile,validateEdited,safeDiffValue,parseCoordinate};
+if(typeof module!=="undefined")module.exports={buildConfig,ipv4,staticOK,parseBackup,diffConfig,upgradeWiFi,applyProfile,validateEdited,safeDiffValue,parseCoordinate,callsignInputOK};
 </script><script>
 const $=id=>document.getElementById(id);let lang="pl",generated=null;
 function translate(){document.documentElement.lang=lang;document.querySelectorAll("[data-"+lang+"]").forEach(e=>e.textContent=e.dataset[lang]);$("language").textContent=lang==="pl"?"English":"Polski"}
@@ -182,6 +186,7 @@ const enums={"digi.mode":[[0,"OFF"],[1,"WIDE1 fill-in"],[2,"WIDE2 + WIDE1"],[3,"
 function field(p,sample,parent){
  const value=getPath(edited,p),exists=value!==undefined;
  if(exists&&(value===null||typeof value==="object")){const n=create("small",p.at(-1)+" — structured / preserved");parent.append(n);return}
+ const isCall=p.length===1&&["callsign","tacticalCallsign"].includes(p[0]);
  const axis=p.join(".")==="beacon.latitude"?"lat":p.join(".")==="beacon.longitude"?"lon":null;
  const type=axis?"number":typeof (exists?value:sample);
  if(!["string","boolean","number"].includes(type))return;
@@ -195,10 +200,13 @@ function field(p,sample,parent){
  }else{
   input.type=type==="number"&&!axis?"number":secretPath(p.join("."))?"password":"text";
   if(type==="number"&&!axis)input.step="any";
-  input.value=exists?String(value):"";if(!exists)input.placeholder=secretPath(p.join("."))?"":String(sample);
+  input.value=exists?String(value):"";
+  if(isCall&&exists&&!callsignInputOK(value,p[0]==="tacticalCallsign")){input.dataset.invalid="1";input.setCustomValidity(callsignError)}
+  if(!exists)input.placeholder=secretPath(p.join("."))?"":String(sample);
  }
  const commit=()=>{if(input.value===""&&type!=="string"){input.dataset.invalid="1";dirtyEdit();return}delete input.dataset.invalid;
   let next;try{next=axis?parseCoordinate(input.value,axis):type==="boolean"?input.value==="true":type==="number"?Number(input.value):input.value}catch(e){input.dataset.invalid="1";input.setCustomValidity(e.message);dirtyEdit();return}
+  if(isCall&&!callsignInputOK(next,p[0]==="tacticalCallsign")){putPath(edited,p,next);input.dataset.invalid="1";input.setCustomValidity(callsignError);dirtyEdit();return}
   input.setCustomValidity("");
   if(type==="number"&&!Number.isFinite(next)){input.dataset.invalid="1";dirtyEdit();return}
   putPath(edited,p,next);dirtyEdit();
@@ -231,6 +239,6 @@ $("upgradeWifi").onclick=()=>{upgradeWiFi(edited);renderEditor();dirtyEdit()};
 $("resetEdit").onclick=()=>{edited=copy(original);$("editProfile").value="";renderEditor();dirtyEdit()};
 $("applyProfile").onclick=()=>{if(!$("editProfile").value)return;applyProfile(edited,$("editProfile").value);renderEditor();dirtyEdit()};
 $("editConfirmRF").onchange=()=>{editReady=false;$("downloadEdit").disabled=true};
-$("reviewEdit").onclick=()=>{try{requireValue(!$("editFields").querySelector("[data-invalid]"),"Complete the edited numeric or choice field / Uzupełnij edytowane pole.");validateEdited(original,edited,$("editConfirmRF").checked);editReady=true;$("downloadEdit").disabled=false;$("editResult").textContent="Validated / Sprawdzono. Review all differences before restore."}catch(e){editReady=false;$("downloadEdit").disabled=true;$("editResult").textContent=e.message}};
+$("reviewEdit").onclick=()=>{try{requireValue(!$("editFields").querySelector("[data-invalid]"),"Correct invalid edited fields (including callsign spaces) / Popraw nieprawidłowe pola, w tym spacje w znaku.");validateEdited(original,edited,$("editConfirmRF").checked);editReady=true;$("downloadEdit").disabled=false;$("editResult").textContent="Validated / Sprawdzono. Review all differences before restore."}catch(e){editReady=false;$("downloadEdit").disabled=true;$("editResult").textContent=e.message}};
 $("downloadEdit").onclick=()=>{if(!editReady)return;const url=URL.createObjectURL(new Blob([JSON.stringify(edited,null,2)+"\n"],{type:"application/json"}));const a=create("a");a.href=url;a.download="iGateConfigurationModified.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 </script></body></html>

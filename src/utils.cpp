@@ -20,6 +20,7 @@
 #include <TinyGPS++.h>
 #include "telemetry_utils.h"
 #include "configuration.h"
+#include "callsign_input_validation.h"
 #include "network_manager.h"
 #include "station_utils.h"
 #include "battery_utils.h"
@@ -455,6 +456,7 @@ namespace Utils {
     }
 
     bool callsignIsValid(const String& callsign) {
+        if (!callsign_input::valid(callsign)) return false;
         if (callsign == "WLNK-1") return true;
         int totalCallsignLength = callsign.length();
         if (totalCallsignLength < 4) return false;

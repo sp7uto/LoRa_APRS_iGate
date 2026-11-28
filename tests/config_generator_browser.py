@@ -23,6 +23,10 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     first.locator('[data-field="password"]').fill("example-pass")
     page.locator("#preset").select_option("local")
     page.locator("#confirmRadio").check()
+    page.locator("#callsign").fill("SP7 UTO-10")
+    page.locator("button[type=submit]").click()
+    assert not page.locator("#download").is_enabled()
+    page.locator("#callsign").fill("SP0ABC-10")
     page.locator("button[type=submit]").click()
     assert page.locator("#download").is_enabled(), page.locator("#result").inner_text()
     page.locator("#add").click()
@@ -66,6 +70,18 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     result = Path(tmp) / "unchanged.json"
     d.value.save_as(result)
     assert json.loads(result.read_text()) == legacy
+    broken = json.loads(src.read_text())
+    broken["callsign"] = "SP7 UTO-10"
+    bad = Path(tmp) / "bad-callsign.json"
+    bad.write_text(json.dumps(broken))
+    page.locator("#importFile").set_input_files(str(bad))
+    page.locator('[data-path="callsign"]').wait_for()
+    page.wait_for_function("document.querySelector('[data-path=callsign]').value === 'SP7 UTO-10'")
+    page.locator("#reviewEdit").click()
+    assert not page.locator("#downloadEdit").is_enabled()
+    page.locator('[data-path="callsign"]').fill("SP0ABC-10")
+    page.locator("#reviewEdit").click()
+    assert page.locator("#downloadEdit").is_enabled(), page.locator("#editResult").inner_text()
     page.locator("#upgradeWifi").click()
     page.locator('[data-path="wifi.AP.0.dhcp"]').select_option("true")
     page.locator('[data-path="beacon.comment"]').fill("Modified beacon")

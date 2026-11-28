@@ -6,6 +6,7 @@
 #include <Arduino.h>
 #include <vector>
 #include "configuration.h"
+#include "callsign_input_validation.h"
 #include "lora_utils.h"
 
 extern Configuration Config;
@@ -71,7 +72,8 @@ static void parseMultipart(const String &boundary, const String &body, std::vect
     }
 }
 
-bool applyConfigForm(const String &contentType, const String &body) {
+bool applyConfigForm(const String &contentType, const String &body, String &validationError) {
+    validationError = "";
     std::vector<FormKV> kv;
     if (contentType.indexOf("multipart/form-data") >= 0) {
         int bi = contentType.indexOf("boundary=");
@@ -87,6 +89,14 @@ bool applyConfigForm(const String &contentType, const String &body) {
     auto getParamIntSafe    = [&](const String &name, int def = 0) -> int { return fHas(name) ? fGet(name).toInt() : def; };
     auto getParamFloatSafe  = [&](const String &name, float def = 0.0f) -> float { return fHas(name) ? fGet(name).toFloat() : def; };
     auto getParamDoubleSafe = [&](const String &name, double def = 0.0) -> double { return fHas(name) ? (double)fGet(name).toDouble() : def; };
+
+        // Validate before changing any live configuration (including Wi-Fi).
+        const String newCallsign = getParamStringSafe("callsign", Config.callsign);
+        const String newTactical = getParamStringSafe("tacticalCallsign", Config.tacticalCallsign);
+        if (!callsign_input::valid(newCallsign) || !callsign_input::valid(newTactical, true)) {
+            validationError = "Callsign / Tactical Callsign: letters, digits and hyphen only; no spaces.";
+            return false;
+        }
 
         int networks = getParamIntSafe("wifi.APs");
 
@@ -108,8 +118,8 @@ bool applyConfigForm(const String &contentType, const String &body) {
 
         Config.startupDelay                 = getParamIntSafe("startupDelay", Config.startupDelay);
 
-        Config.callsign                     = getParamStringSafe("callsign", Config.callsign);
-        Config.tacticalCallsign             = getParamStringSafe("tacticalCallsign", Config.tacticalCallsign);
+        Config.callsign                     = newCallsign;
+        Config.tacticalCallsign             = newTactical;
         Config.wifiAutoAP.enabled           = fHas("wifi.autoAP.enabled");
         Config.wifiAutoAP.password          = getParamStringSafe("wifi.autoAP.password", Config.wifiAutoAP.password);
         Config.wifiAutoAP.timeout           = getParamIntSafe("wifi.autoAP.timeout", Config.wifiAutoAP.timeout);

@@ -19,6 +19,7 @@
 #include <ArduinoJson.h>
 #include "network_manager.h"
 #include "configuration.h"
+#include "callsign_input_validation.h"
 #include "lora_utils.h"
 #include "ota_utils.h"
 #include "web_utils.h"
@@ -210,6 +211,14 @@ namespace WEB_Utils {
             return defaultValue;
         };
 
+        // Validate before changing any live configuration (including Wi-Fi).
+        const String newCallsign = getParamStringSafe("callsign", Config.callsign);
+        const String newTactical = getParamStringSafe("tacticalCallsign", Config.tacticalCallsign);
+        if (!callsign_input::valid(newCallsign) || !callsign_input::valid(newTactical, true)) {
+            request->send(400, "text/plain", "Callsign / Tactical Callsign: letters, digits and hyphen only; no spaces.");
+            return;
+        }
+
         int networks = getParamIntSafe("wifi.APs");
 
         Config.wifiAPs = {};
@@ -230,8 +239,8 @@ namespace WEB_Utils {
 
         Config.startupDelay                 = getParamIntSafe("startupDelay", Config.startupDelay);
 
-        Config.callsign                     = getParamStringSafe("callsign", Config.callsign);
-        Config.tacticalCallsign             = getParamStringSafe("tacticalCallsign", Config.tacticalCallsign);
+        Config.callsign                     = newCallsign;
+        Config.tacticalCallsign             = newTactical;
         Config.wifiAutoAP.enabled           = request->hasParam("wifi.autoAP.enabled", true);
         Config.wifiAutoAP.password          = getParamStringSafe("wifi.autoAP.password", Config.wifiAutoAP.password);
         Config.wifiAutoAP.timeout           = getParamIntSafe("wifi.autoAP.timeout", Config.wifiAutoAP.timeout);

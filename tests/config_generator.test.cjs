@@ -34,3 +34,14 @@ for(const s of [""," ","91","90 1","51 60","51 59 60","51E","-51N","+51S","N51N"
 assert.throws(()=>parseCoordinate("180 0 0.1","lon"));assert.throws(()=>parseCoordinate("18N","lon"));
 const converted=buildConfig({...v,lat:"51°35.42′ N",lon:"01844.22E"});close(converted.beacon.latitude,51+35.42/60);close(converted.beacon.longitude,18.737);
 console.log("Coordinate format tests passed");
+
+const {callsignInputOK}=ctx.module.exports;
+for(const bad of ["SP7 UTO-10"," SP7UTO-10","SP7UTO-10 ","SP7UTO- 10","SP7\tUTO-10","SP7\nUTO-10","SP7\u00a0UTO-10","SP7\u200bUTO-10"]){
+ assert(!callsignInputOK(bad));assert.throws(()=>buildConfig({...v,callsign:bad}));
+ const broken=JSON.parse(JSON.stringify(c));broken.callsign=bad;
+ assert.throws(()=>validateEdited(broken,broken,true));
+ broken.callsign="SP7UTO-10";assert.doesNotThrow(()=>validateEdited(broken,broken,true));
+ broken.tacticalCallsign=bad;assert.throws(()=>validateEdited(broken,broken,true));
+}
+assert.equal(buildConfig({...v,callsign:"sp7uto-10"}).callsign,"SP7UTO-10");
+console.log("Callsign whitespace regression tests passed");

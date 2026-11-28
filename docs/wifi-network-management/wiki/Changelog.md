@@ -14,3 +14,9 @@ No stable release has been published / Nie opublikowano wersji stabilnej.
 - Offline generator: import existing iGate JSON, preserve untouched keys, add missing Wi-Fi fields, edit known values, optional station profiles, masked diff and separate export. / Import i edycja JSON bez nadpisywania pozostałych pól.
 
 - Configuration generator: DD, DDM, DMS and compact APRS coordinate parsing in new and imported configurations. / Obsługa wielu formatów współrzędnych.
+
+## Walidacja znaku / Callsign input validation
+
+PL: W polach Callsign i Tactical Callsign dozwolone są litery ASCII, cyfry i myślnik, bez spacji (także na początku i końcu), tabulatorów oraz niewidocznych znaków Unicode. Błędny znak nie jest automatycznie poprawiany. Panel odrzuca błędny import, a firmware odrzuca POST przed zmianą konfiguracji. Generator pozwala otworzyć wadliwą kopię, poprawić znak i dopiero wtedy wyeksportować JSON. Puste Tactical Callsign jest dopuszczalne. To kontrola znaków wejściowych, nie weryfikacja przydziału znaku ani pełna walidacja formatu APRS. Lista Managers nadal używa spacji jako separatorów. 
+
+EN: Callsign and Tactical Callsign allow ASCII letters, digits and hyphens only; no whitespace, including tabs, leading/trailing spaces or invisible Unicode characters. No silent correction. The web UI rejects invalid restores and the firmware rejects invalid POSTs before modifying configuration. The generator permits repairing an invalid backup but blocks export until corrected. Empty Tactical Callsign is permitted. This is an input-character guard, not a callsign allocation or full APRS syntax check. Managers still use spaces as separators.
