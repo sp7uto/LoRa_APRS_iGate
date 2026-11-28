@@ -1810,6 +1810,9 @@ body{background:var(--msh-bg);color:var(--msh-text);font-family:"Inter",system-u
                                         <input class="form-control" id="tnc.tcpAllowlist" name="tnc.tcpAllowlist" type="text" spellcheck="false">
                                         <div class="form-check form-switch mt-2"><input class="form-check-input" id="tnc.tcpInjection" name="tnc.tcpInjection" type="checkbox"><label for="tnc.tcpInjection" class="form-label">Allow TCP clients to originate RF / APRS-IS frames (requires allowlist)</label></div>
                                         <small>TCP KISS is not authenticated. Use trusted LAN/VPN only. Serial and normal iGate/digipeater TX are unaffected.</small>
+                                        <div id="tnc-monitor-esp32"><div class="form-check form-switch mt-2"><input class="form-check-input" id="tnc.mqttStats" name="tnc.mqttStats" type="checkbox"><label for="tnc.mqttStats" class="form-label">Publish aggregate TNC stats via configured MQTT (ESP32)</label></div>
+                                        <button class="btn btn-secondary mt-2" type="button" id="tnc-refresh-stats">Refresh TNC status / history (saved config)</button>
+                                        <pre id="tnc-stats-output" class="mt-2" style="white-space:pre-wrap"></pre><small>Statistics require Web Admin authentication. Session history: last 16 events, volatile.</small></div>
                                     </div>
                                 </div>
                             </div>

@@ -27,6 +27,8 @@
 #include "tnc_utils.h"
 #include "utils.h"
 #include "tnc_access_policy.h"
+#include "tnc_stats.h"
+#include <ArduinoJson.h>
 
 
 extern Configuration    Config;
@@ -46,52 +48,103 @@ WiFiServer tncServer(TNC_PORT);
 String inputServerBuffer[INPUT_BUFFER_SIZE];
 String inputSerialBuffer = "";
 static tnc_access::Policy access;
+static tnc_stats::Stats stats, snapshot;
+static portMUX_TYPE snapshotMux = portMUX_INITIALIZER_UNLOCKED;
+static bool serverRunning = false, mdnsOwned = false, networkObserved = false;
+static uint32_t lastGeneration = 0, lastNetworkCheck = 0, lastSnapshot = 0, lastStartAttempt = 0;
+static String lastNetworkKey;
+
+static void publishSnapshot() {
+    stats.listening=serverRunning; stats.uptime=millis()/1000;
+    portENTER_CRITICAL(&snapshotMux); snapshot=stats; portEXIT_CRITICAL(&snapshotMux);
+}
+static void closeClient(int i) {
+    if(clients[i]) { clients[i]->stop(); delete clients[i]; clients[i]=nullptr; }
+    inputServerBuffer[2+i]=""; stats.disconnect(i,millis());
+}
+static void stopServer() {
+    for(int i=0;i<MAX_CLIENTS;++i) closeClient(i);
+    if(serverRunning) tncServer.stop();
+    if(mdnsOwned) { MDNS.end(); mdnsOwned=false; }
+    serverRunning=false;
+}
+static String ipText(uint32_t ip) {
+    return IPAddress(uint8_t(ip>>24),uint8_t(ip>>16),uint8_t(ip>>8),uint8_t(ip)).toString();
+}
+static void maintainServer(bool force=false) {
+    uint32_t now=millis();
+    if(!force && now-lastNetworkCheck<500) return;
+    lastNetworkCheck=now;
+    String key;
+    if(networkManager->isWiFiConnected()) key="STA:"+networkManager->getWiFiSSID()+":"+networkManager->getWiFiIP().toString();
+    if(networkManager->isWifiAPActive() && networkManager->getWiFiAPIP()!=IPAddress(0,0,0,0)) key+="|AP:"+networkManager->getWiFiAPIP().toString();
+    if(networkManager->isEthernetConnected()) key+="|ETH:"+networkManager->getEthernetIP().toString();
+    uint32_t generation=networkManager->linkGeneration();
+    bool changed=!networkObserved||key!=lastNetworkKey||generation!=lastGeneration;
+    if(changed) {
+        if(networkObserved && serverRunning) {++stats.restarts;stats.event(tnc_stats::LinkReset,0,now);}
+        stopServer(); networkObserved=true;lastNetworkKey=key;lastGeneration=generation;
+    }
+    if(!Config.tnc.enableServer || Config.digi.ecoMode!=0 || key.isEmpty()) {if(serverRunning)stopServer();return;}
+    if(serverRunning || (!changed && !force && now-lastStartAttempt<5000))return;
+    lastStartAttempt=now;
+    access=tnc_access::parse(Config.tnc.tcpAllowlist);
+    if(!access.valid)return;
+    tncServer.begin();
+    serverRunning=bool(tncServer);
+    if(!serverRunning)return;
+    String host="igate-"+Config.callsign;
+    mdnsOwned=MDNS.begin(host.c_str());
+    if(mdnsOwned && Config.tnc.kissProtocol) {MDNS.setInstanceName("LoRa APRS iGate "+Config.callsign);MDNS.addService("kiss-tnc","tcp",TNC_PORT);}
+    Serial.println("[TNC] TCP server ready");
+}
+
 
 
 namespace TNC_Utils {
 
-    void setup() {
-        if (Config.tnc.enableServer && Config.digi.ecoMode == 0 && networkManager->hasActiveInterface()) {   // no WiFi STA/AP or Ethernet started = no TCP/IP stack
-            access=tnc_access::parse(Config.tnc.tcpAllowlist);
-            if(!access.valid)return;
-            tncServer.stop();
-            tncServer.begin();
-            String host = "igate-" + Config.callsign;
-            if (!MDNS.begin(host.c_str())) {
-                Serial.println("Error Starting mDNS");
-                tncServer.stop();
-                return;
+    void setup() { maintainServer(true);publishSnapshot(); }
+
+    String statsJson(bool detailed) {
+        tnc_stats::Stats v;
+        portENTER_CRITICAL(&snapshotMux);v=snapshot;portEXIT_CRITICAL(&snapshotMux);
+        JsonDocument d;
+        d["listening"]=v.listening;d["clients"]=v.active();d["accepted"]=v.accepted;d["disconnected"]=v.disconnected;d["denied"]=v.denied;d["full"]=v.full;
+        d["restarts"]=v.restarts;d["input"]=v.input;d["output"]=v.output;d["blocked"]=v.blocked;d["rfQueued"]=v.rfQueued;d["isSubmitted"]=v.isSubmitted;d["uptime"]=v.uptime;
+        if(detailed) {
+            JsonArray cs=d["sessions"].to<JsonArray>();
+            for(unsigned i=0;i<4;++i) if(v.clients[i].active) {
+                const auto& c=v.clients[i];JsonObject o=cs.add<JsonObject>();o["slot"]=i;o["ip"]=ipText(c.ip);o["sinceMs"]=c.since;o["input"]=c.input;o["output"]=c.output;o["blocked"]=c.blocked;o["rfQueued"]=c.rfQueued;o["isSubmitted"]=c.isSubmitted;
             }
-            if (Config.tnc.kissProtocol) {      // "_kiss-tnc._tcp" (TCP-KISS-DNS-SD spec): only announce when the server really talks KISS
-                MDNS.setInstanceName("LoRa APRS iGate " + Config.callsign);     // user-friendly name shown by DNS-SD clients (aprs.fi iOS)
-                if (!MDNS.addService("kiss-tnc", "tcp", TNC_PORT)) {
-                    Serial.println("Error: Could not add mDNS service");
-                }
+            JsonArray hs=d["history"].to<JsonArray>();
+            for(unsigned i=0;i<v.used;++i) {
+                const auto& e=v.history[(v.next+16-v.used+i)%16];JsonObject o=hs.add<JsonObject>();o["atMs"]=e.at;o["event"]=e.event;if(e.ip)o["ip"]=ipText(e.ip);
             }
-            Serial.println("TNC server started successfully");
-            Serial.println("mDNS Host: " + host + ".local");
         }
+        String out;serializeJson(d,out);return out;
     }
 
     void checkNewClients() {
-        WiFiClient new_client = tncServer.accept();
-        if (new_client.connected()) {
-            if(!access.permits(tnc_access::key(new_client.remoteIP()))){new_client.stop();return;}
-            for (int i = 0; i < MAX_CLIENTS; i++) {
-                WiFiClient* client = clients[i];
-                if (client == nullptr) {
-                    clients[i] = new WiFiClient(new_client);
-                    inputServerBuffer[2+i]="";
-                    Utils::println("New TNC client connected");
-                    return;
-                }
+        WiFiClient new_client=tncServer.accept();
+        if(!new_client.connected())return;
+        uint32_t ip=tnc_access::key(new_client.remoteIP());
+        if(!access.permits(ip)){++stats.denied;stats.event(tnc_stats::Denied,ip,millis());new_client.stop();return;}
+        for(int i=0;i<MAX_CLIENTS;++i) {
+            if(clients[i] && !clients[i]->connected())closeClient(i);
+            if(!clients[i]) {
+                clients[i]=new WiFiClient(new_client);
+                inputServerBuffer[2+i]="";stats.connect(i,ip,millis());return;
             }
-            new_client.stop();
         }
+        ++stats.full;stats.event(tnc_stats::Full,ip,millis());new_client.stop();
     }
 
     void processInputFrame(const String& frame, int bufferIndex, const String& protocolLabel) {
-        if(bufferIndex>=2 && bufferIndex<2+MAX_CLIENTS && (!clients[bufferIndex-2] || !access.permitsInjection(tnc_access::key(clients[bufferIndex-2]->remoteIP()),Config.tnc.tcpInjection)))return;
+        tnc_stats::Client* session=nullptr;
+        if(bufferIndex>=2 && bufferIndex<2+MAX_CLIENTS) {
+            session=&stats.clients[bufferIndex-2];++stats.input;++session->input;
+            if(!access.permitsInjection(session->ip,Config.tnc.tcpInjection)) {++stats.blocked;++session->blocked;return;}
+        }
         if (bufferIndex != -1) {
             Utils::print("<--- Got from TNC (" + protocolLabel + ") : ");
             Utils::println(frame);
@@ -100,8 +153,8 @@ namespace TNC_Utils {
         String sender = frame.substring(0,frame.indexOf(">"));
 
         if (Config.tnc.acceptOwn || sender != Config.callsign) {
-            if (Config.loramodule.txActive) STATION_Utils::addToOutputPacketBuffer(frame);
-            if (Config.tnc.aprsBridgeActive && Config.aprs_is.active && passcodeValid && aprsIsClient.connected()) APRS_IS_Utils::upload(frame);
+            if (Config.loramodule.txActive) {STATION_Utils::addToOutputPacketBuffer(frame);if(session){++stats.rfQueued;++session->rfQueued;}}
+            if (Config.tnc.aprsBridgeActive && Config.aprs_is.active && passcodeValid && aprsIsClient.connected()) {APRS_IS_Utils::upload(frame);if(session){++stats.isSubmitted;++session->isSubmitted;}}
         } else {
             Utils::println("Ignored own frame from " + protocolLabel);
         }
@@ -169,8 +222,7 @@ namespace TNC_Utils {
                         handleInputData(character, 2 + i);
                     }
                 } else {
-                    delete client;
-                    clients[i] = nullptr;
+                    closeClient(i);
                 }
             }
         }
@@ -184,6 +236,7 @@ namespace TNC_Utils {
     }
 
     void sendToClients(const String& packet, bool stripBytes) {
+        if(!serverRunning)return;
         String cleanPacket = stripBytes ? packet.substring(3): packet;
 
         const String encoded = Config.tnc.kissProtocol ? encodeKISS(cleanPacket) : (cleanPacket + "\r\n");
@@ -192,11 +245,10 @@ namespace TNC_Utils {
             auto client = clients[i];
             if (client != nullptr) {
                 if (client->connected()) {
-                    client->print(encoded);
+                    if(client->print(encoded)==encoded.length()){++stats.output;++stats.clients[i].output;}
                     client->flush();
                 } else {
-                    delete client;
-                    clients[i] = nullptr;
+                    closeClient(i);
                 }
             }
         }
@@ -211,8 +263,9 @@ namespace TNC_Utils {
     }
 
     void loop() {
+        maintainServer();
         if (Config.digi.ecoMode == 0) {
-            if (Config.tnc.enableServer) {
+            if (serverRunning) {
                 checkNewClients();
                 readFromClients();
             }
@@ -220,5 +273,6 @@ namespace TNC_Utils {
                 readFromSerial();
             }
         }
+        if(millis()-lastSnapshot>=1000){lastSnapshot=millis();publishSnapshot();}
     }
 }

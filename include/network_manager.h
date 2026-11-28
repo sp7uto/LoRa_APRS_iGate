@@ -21,6 +21,7 @@
 #include <WiFi.h>
 #include <ETH.h>
 #include <vector>
+#include <atomic>
 
 /**
  * Class for managing network connections
@@ -40,6 +41,7 @@ private:
         String dns2;
     };
 
+    std::atomic<uint32_t> _linkGeneration{0};
     bool _wifiAPmode = false;
     bool _wifiSTAmode = false;
     bool _ethernetMode = false;
@@ -110,4 +112,5 @@ public:
 
     // Check if any network interface was started (lwip TCP/IP stack is initialized)
     bool hasActiveInterface() const;
+    uint32_t linkGeneration() const { return _linkGeneration.load(); }
 };

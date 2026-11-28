@@ -25,6 +25,7 @@
 #include "ota_utils.h"
 #include "web_utils.h"
 #include "map_utils.h"
+#include "tnc_utils.h"
 #include "display.h"
 #include "utils.h"
 
@@ -179,6 +180,14 @@ namespace WEB_Utils {
 
     void handleStations(AsyncWebServerRequest *request) {
         request->send(200, "application/json", MAP_Utils::getStationsJson());
+    }
+
+    void handleTncStats(AsyncWebServerRequest *request) {
+        if (!Config.webadmin.active) { request->send(403, "text/plain", "Enable Web Admin authentication to view TNC statistics."); return; }
+        if (!request->authenticate(Config.webadmin.username.c_str(), Config.webadmin.password.c_str())) return request->requestAuthentication();
+        auto *response = request->beginResponse(200, "application/json", TNC_Utils::statsJson(true));
+        response->addHeader("Cache-Control", "no-store");
+        request->send(response);
     }
 
     void handleWriteConfiguration(AsyncWebServerRequest *request) {
@@ -474,6 +483,7 @@ namespace WEB_Utils {
             server.on("/status", HTTP_GET, handleStatus);
             server.on("/received-packets.json", HTTP_GET, handleReceivedPackets);
             server.on("/stations.json", HTTP_GET, handleStations);
+            server.on("/tnc-stats.json", HTTP_GET, handleTncStats);
             server.on("/configuration.json", HTTP_GET, handleReadConfiguration);
             server.on("/configuration.json", HTTP_POST, handleWriteConfiguration);
             server.on("/action", HTTP_POST, handleAction);

@@ -21,6 +21,7 @@
 #include "configuration.h"
 #include "station_utils.h"
 #include "mqtt_utils.h"
+#include "tnc_utils.h"
 
 
 extern          Configuration   Config;
@@ -104,11 +105,19 @@ namespace MQTT_Utils {
         if (!Config.mqtt.active) return;
         if (!pubSub.connected()) return;
         pubSub.loop();
+        static uint32_t lastStats=0;
+        if(Config.tnc.mqttStats && !Config.mqtt.topic.isEmpty() && (lastStats==0 || millis()-lastStats>=30000)) {
+            lastStats=millis();
+            const String topic=Config.mqtt.topic+"/_tnc/"+Config.callsign+"/stats";
+            const String payload=TNC_Utils::statsJson(false);
+            pubSub.publish(topic.c_str(),payload.c_str(),false);
+        }
     }
 
     void setup() {
         if (!Config.mqtt.active) return;
         pubSub.setClient(mqttClient);
+        if(Config.tnc.mqttStats)pubSub.setBufferSize(1024);
         pubSub.setCallback(receivedFromMqtt);
     }
 

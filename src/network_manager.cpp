@@ -131,7 +131,13 @@ void NetworkManager::_processAPTimeout() {
 
 void NetworkManager::_onNetworkEvent(arduino_event_id_t event, arduino_event_info_t info) {
     switch (event) {
+        case ARDUINO_EVENT_WIFI_STA_GOT_IP:
+        case ARDUINO_EVENT_WIFI_AP_START:
+        case ARDUINO_EVENT_WIFI_AP_STOP:
+            ++_linkGeneration;
+            break;
         case ARDUINO_EVENT_WIFI_STA_DISCONNECTED:
+            ++_linkGeneration;
             _lastWiFiDisconnectReason = info.wifi_sta_disconnected.reason;
             break;
         case ARDUINO_EVENT_ETH_START:
@@ -145,14 +151,17 @@ void NetworkManager::_onNetworkEvent(arduino_event_id_t event, arduino_event_inf
             Serial.println("[NM] ETH Connected");
             break;
         case ARDUINO_EVENT_ETH_GOT_IP:
+            ++_linkGeneration;
             Serial.println("[NM] ETH Got IP");
             _ethernetConnected = true;
             break;
         case ARDUINO_EVENT_ETH_DISCONNECTED:
+            ++_linkGeneration;
             Serial.println("[NM] ETH Disconnected");
             _ethernetConnected = false;
             break;
         case ARDUINO_EVENT_ETH_STOP:
+            ++_linkGeneration;
             Serial.println("[NM] ETH Stopped");
             _ethernetConnected = false;
             break;

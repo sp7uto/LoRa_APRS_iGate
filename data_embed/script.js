@@ -237,6 +237,8 @@ function loadSettings(settings) {
     // TNC
     document.getElementById("tnc.tcpAllowlist").value=settings.tnc?.tcpAllowlist ?? "";
     document.getElementById("tnc.tcpInjection").checked=settings.tnc?.tcpInjection === true;
+    document.getElementById("tnc.mqttStats").checked=settings.tnc?.mqttStats === true;
+    document.getElementById("tnc-monitor-esp32").hidden=!!settings.network;
     if (settings.tnc) {
         document.getElementById("tnc.enableServer").checked             = settings.tnc.enableServer;
         document.getElementById("tnc.enableSerial").checked             = settings.tnc.enableSerial;
@@ -300,6 +302,11 @@ function loadSettings(settings) {
     updateImage();
 }
 
+document.getElementById("tnc-refresh-stats").onclick=async()=>{
+    const out=document.getElementById("tnc-stats-output");
+    try {const r=await fetch("/tnc-stats.json",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);out.textContent=JSON.stringify(await r.json(),null,2)}
+    catch(e){out.textContent="TNC statistics unavailable: "+e.message}
+};
 function showToast(message) {
     const el = document.querySelector('#toast');
 

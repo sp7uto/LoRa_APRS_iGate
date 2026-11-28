@@ -26,6 +26,7 @@ namespace TNC_Utils {
 
     void setup();
     void loop();
+    String statsJson(bool detailed = false);
 
     void sendToClients(const String& packet, bool stripBytes = false);
     void sendToSerial(const String& packet, bool stripBytes = false);

@@ -25,3 +25,5 @@ EN: Save JSON and the official firmware before testing. Use a separate test unit
 - Restore healthy service during grace period: no switch.
 - Boot without APRS-IS: no infinite authentication wait.
 - Confirm single AP, Auto AP and backup digi behavior unchanged by opt-in policy.
+
+- PL/EN: [TNC monitoring](Configuration#tnc-monitoring--monitoring-tnc) — ESP32 session monitoring, link recovery and optional MQTT. Hardware validation pending.
