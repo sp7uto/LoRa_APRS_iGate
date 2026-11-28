@@ -29,6 +29,12 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     page.locator("#callsign").fill("SP0ABC-10")
     page.locator("button[type=submit]").click()
     assert page.locator("#download").is_enabled(), page.locator("#result").inner_text()
+    page.locator("#mobileTnc").check()
+    page.locator("button[type=submit]").click()
+    assert not page.locator("#download").is_enabled()
+    page.locator("#mobileTrust").check()
+    page.locator("button[type=submit]").click()
+    assert page.locator("#download").is_enabled()
     page.locator("#add").click()
     assert not page.locator("#download").is_enabled()
     second = page.locator(".network").nth(1)
@@ -47,6 +53,8 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     c = json.loads(target.read_text())
     assert abs(c["beacon"]["latitude"] - (51+35.42/60)) < 1e-10
     assert abs(c["beacon"]["longitude"] - 18.737) < 1e-10
+    assert c["tnc"]["enableServer"] is True
+    assert c["tnc"]["kissProtocol"] is True and c["tnc"]["aprsBridgeActive"] is False
     assert c["lora"]["txActive"] is False
     assert c["digi"]["backupDigiMode"] is False
     assert c["wifi"]["aprsFailover"] is True
@@ -56,6 +64,7 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     # Existing backup: unchanged export, then explicit migration and profile change.
     legacy = json.loads(target.read_text())
     legacy["unknownFutureSection"] = {"flag": True}
+    legacy["tnc"]["enableServer"] = False
     legacy["mqtt"]["password"] = "keep-this-secret"
     legacy["wifi"]["AP"][0].pop("dhcp")
     legacy["wifi"].pop("aprsFailover")
@@ -91,7 +100,12 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     page.locator("#applyProfile").click()
     page.locator("#reviewEdit").click()
     assert not page.locator("#downloadEdit").is_enabled()
+    page.locator("#applyMobile").click()
+    assert "8001" in page.locator("#editMobileInfo").inner_text()
     page.locator("#editConfirmRF").check()
+    page.locator("#reviewEdit").click()
+    assert not page.locator("#downloadEdit").is_enabled()
+    page.locator("#editTncTrust").check()
     page.locator("#reviewEdit").click()
     assert page.locator("#downloadEdit").is_enabled(), page.locator("#editResult").inner_text()
     with page.expect_download() as d:
@@ -106,6 +120,8 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     assert abs(mod["beacon"]["latitude"] - (52+15/60+30/3600)) < 1e-10
     assert mod["beacon"]["longitude"] == 18.75
     assert mod["digi"]["mode"] == 1 and mod["lora"]["txActive"] is True
+    assert mod["tnc"]["enableServer"] is True and mod["tnc"]["kissProtocol"] is True
+    assert mod["tnc"]["aprsBridgeActive"] is False
     assert "keep-this-secret" not in page.locator("#editDiff").inner_text()
     assert not errors, errors
     assert not external, external

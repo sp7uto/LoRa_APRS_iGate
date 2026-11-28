@@ -45,3 +45,17 @@ for(const bad of ["SP7 UTO-10"," SP7UTO-10","SP7UTO-10 ","SP7UTO- 10","SP7\tUTO-
 }
 assert.equal(buildConfig({...v,callsign:"sp7uto-10"}).callsign,"SP7UTO-10");
 console.log("Callsign whitespace regression tests passed");
+
+const {applyMobileTnc,mobileInfo,tncTrustNeeded}=ctx.module.exports;
+assert.throws(()=>buildConfig({...v,mobileTnc:true}));
+const mobile=buildConfig({...v,mobileTnc:true,mobileTrust:true});
+assert.equal(mobile.tnc.enableServer,true);assert.equal(mobile.tnc.kissProtocol,true);assert.equal(mobile.tnc.aprsBridgeActive,false);assert.equal(mobile.lora.txActive,false);
+assert(mobileInfo(mobile).includes("8001"));
+const existing=JSON.parse(JSON.stringify(c));existing.tnc.futureKey=123;applyProfile(existing,"wide1");existing.beacon.sendViaRF=true;
+const changed=JSON.parse(JSON.stringify(existing));applyMobileTnc(changed);
+assert.deepEqual(changed.lora,existing.lora);assert.deepEqual(changed.digi,existing.digi);assert.deepEqual(changed.beacon,existing.beacon);assert.deepEqual(changed.wifi,existing.wifi);assert.deepEqual(changed.aprs_is,existing.aprs_is);
+assert.equal(changed.tnc.futureKey,123);assert(tncTrustNeeded(existing,changed));
+assert.throws(()=>validateEdited(existing,changed,true));assert.throws(()=>validateEdited(existing,changed,false,true));assert.doesNotThrow(()=>validateEdited(existing,changed,true,true));
+assert.throws(()=>applyMobileTnc({...existing,digi:{...existing.digi,ecoMode:2}}));
+assert.throws(()=>applyMobileTnc({...existing,lora:{...existing.lora,rxActive:false}}));
+console.log("Mobile TCP KISS preset tests passed");
