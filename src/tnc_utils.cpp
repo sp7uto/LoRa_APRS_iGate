@@ -47,7 +47,7 @@ WiFiServer tncServer(TNC_PORT);
 
 String inputServerBuffer[INPUT_BUFFER_SIZE];
 String inputSerialBuffer = "";
-static tnc_access::Policy access;
+static tnc_access::Policy tcpAccessPolicy;
 static tnc_stats::Stats stats, snapshot;
 static portMUX_TYPE snapshotMux = portMUX_INITIALIZER_UNLOCKED;
 static bool serverRunning = false, mdnsOwned = false, networkObserved = false;
@@ -88,8 +88,8 @@ static void maintainServer(bool force=false) {
     if(!Config.tnc.enableServer || Config.digi.ecoMode!=0 || key.isEmpty()) {if(serverRunning)stopServer();return;}
     if(serverRunning || (!changed && !force && now-lastStartAttempt<5000))return;
     lastStartAttempt=now;
-    access=tnc_access::parse(Config.tnc.tcpAllowlist);
-    if(!access.valid)return;
+    tcpAccessPolicy=tnc_access::parse(Config.tnc.tcpAllowlist);
+    if(!tcpAccessPolicy.valid)return;
     tncServer.begin();
     serverRunning=bool(tncServer);
     if(!serverRunning)return;
@@ -128,7 +128,7 @@ namespace TNC_Utils {
         WiFiClient new_client=tncServer.accept();
         if(!new_client.connected())return;
         uint32_t ip=tnc_access::key(new_client.remoteIP());
-        if(!access.permits(ip)){++stats.denied;stats.event(tnc_stats::Denied,ip,millis());new_client.stop();return;}
+        if(!tcpAccessPolicy.permits(ip)){++stats.denied;stats.event(tnc_stats::Denied,ip,millis());new_client.stop();return;}
         for(int i=0;i<MAX_CLIENTS;++i) {
             if(clients[i] && !clients[i]->connected())closeClient(i);
             if(!clients[i]) {
@@ -143,7 +143,7 @@ namespace TNC_Utils {
         tnc_stats::Client* session=nullptr;
         if(bufferIndex>=2 && bufferIndex<2+MAX_CLIENTS) {
             session=&stats.clients[bufferIndex-2];++stats.input;++session->input;
-            if(!access.permitsInjection(session->ip,Config.tnc.tcpInjection)) {++stats.blocked;++session->blocked;return;}
+            if(!tcpAccessPolicy.permitsInjection(session->ip,Config.tnc.tcpInjection)) {++stats.blocked;++session->blocked;return;}
         }
         if (bufferIndex != -1) {
             Utils::print("<--- Got from TNC (" + protocolLabel + ") : ");

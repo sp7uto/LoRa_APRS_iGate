@@ -25,7 +25,7 @@ static EthernetServer tncServer(TNC_PORT);
 static EthernetClient tncClients[TNC_MAX_CLIENTS];
 static String         tncBuf[TNC_MAX_CLIENTS];
 static bool           tncStarted = false;
-static tnc_access::Policy access;
+static tnc_access::Policy tcpAccessPolicy;
 
 namespace {
 
@@ -36,7 +36,7 @@ const char *protocolLabel() {
 // Act on one complete TNC2 frame from a client: TX over RF (honoring acceptOwn /
 // txActive) and optionally bridge to APRS-IS.
 void processFrame(int idx,const String &frame) {
-    if(!access.permitsInjection(tnc_access::key(tncClients[idx].remoteIP()),Config.tnc.tcpInjection))return;
+    if(!tcpAccessPolicy.permitsInjection(tnc_access::key(tncClients[idx].remoteIP()),Config.tnc.tcpInjection))return;
     int gt = frame.indexOf('>');
     String sender = (gt > 0) ? frame.substring(0, gt) : "";
     if (!Config.tnc.acceptOwn && sender == Config.callsign) {
@@ -104,7 +104,7 @@ namespace Tnc {
 
 void setup() {
     if (!Config.tnc.enableServer) return;
-    access=tnc_access::parse(Config.tnc.tcpAllowlist);if(!access.valid)return;
+    tcpAccessPolicy=tnc_access::parse(Config.tnc.tcpAllowlist);if(!tcpAccessPolicy.valid)return;
     tncServer.begin();
     tncStarted = true;
     Serial.printf("[tnc] %s server on :%d\n", protocolLabel(), TNC_PORT);
@@ -115,7 +115,7 @@ void poll() {
 
     EthernetClient nc = tncServer.accept();
     if (nc) {
-        if(!access.permits(tnc_access::key(nc.remoteIP()))){nc.stop();return;}
+        if(!tcpAccessPolicy.permits(tnc_access::key(nc.remoteIP()))){nc.stop();return;}
         bool placed = false;
         for (int i = 0; i < TNC_MAX_CLIENTS; i++) {
             if (!tncClients[i] || !tncClients[i].connected()) {
