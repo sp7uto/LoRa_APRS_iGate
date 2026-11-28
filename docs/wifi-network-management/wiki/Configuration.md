@@ -58,3 +58,9 @@ EN: Optional TCP KISS preset. New configs remain RX-only. Imported configs retai
 - [LoRa APRS App](https://lora-aprs.pl/aplikacja-android)
 - [Official app documentation](https://wiki.lora-aprs.pl/lora_aprs_mobile_app/index/)
 - [CA2RXU fork TNC implementation](https://github.com/sp7uto/LoRa_APRS_iGate/blob/feature/wifi-network-management/src/tnc_utils.cpp)
+
+## TNC TCP access control / Kontrola dostępu TNC TCP
+
+PL: `tnc.tcpAllowlist` przyjmuje do 16 różnych IPv4 rozdzielonych spacjami, bez CIDR. Pusta lista pozwala odbierać z zaufanej sieci; niepusta ogranicza połączenia. `tnc.tcpInjection` domyślnie OFF. Wysyłanie ramek klienta do RF/APRS-IS wymaga włączenia opcji i niepustej listy. Normalne TX iGate/digi i Serial bez zmian. Starsza konfiguracja po aktualizacji wymaga świadomego ponownego włączenia wysyłania TCP. IP nie jest uwierzytelnianiem: tylko zaufana LAN/VPN, bez publicznego portu 8001. ESP32 i RP2350. Testy sprzętowe wymagane.
+
+EN: Up to 16 distinct IPv4 addresses separated by spaces, no CIDR. Empty `tnc.tcpAllowlist` allows receive clients, nonempty restricts connections. `tnc.tcpInjection` defaults OFF; TCP-originated RF/APRS-IS requires explicit opt-in and nonempty valid list. Normal iGate/digi TX and serial are unchanged. Legacy TCP clients become receive-only until explicitly enabled. IP filtering is not authentication; trusted LAN/VPN only, never expose port 8001 publicly. ESP32 and RP2350. Hardware tests pending.

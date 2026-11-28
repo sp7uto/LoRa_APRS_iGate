@@ -7,6 +7,7 @@
 #include <vector>
 #include "configuration.h"
 #include "callsign_input_validation.h"
+#include "tnc_access_policy.h"
 #include "lora_utils.h"
 
 extern Configuration Config;
@@ -95,6 +96,14 @@ bool applyConfigForm(const String &contentType, const String &body, String &vali
         const String newTactical = getParamStringSafe("tacticalCallsign", Config.tacticalCallsign);
         if (!callsign_input::valid(newCallsign) || !callsign_input::valid(newTactical, true)) {
             validationError = "Callsign / Tactical Callsign: letters, digits and hyphen only; no spaces.";
+            return false;
+        }
+
+        const String newTncAllowlist = getParamStringSafe("tnc.tcpAllowlist", Config.tnc.tcpAllowlist);
+        const bool newTncInjection = fHas("tnc.tcpInjection");
+        const auto tncPolicy = tnc_access::parse(newTncAllowlist);
+        if (!tncPolicy.valid || (newTncInjection && tncPolicy.count == 0)) {
+            validationError = "TNC: use up to 16 distinct IPv4 addresses; injection requires a nonempty allowlist.";
             return false;
         }
 
@@ -223,6 +232,9 @@ bool applyConfigForm(const String &contentType, const String &body, String &vali
         Config.tnc.acceptOwn                = fHas("tnc.acceptOwn");
         Config.tnc.aprsBridgeActive         = fHas("tnc.aprsBridgeActive");
         Config.tnc.kissProtocol             = getParamStringSafe("tnc.kissProtocol", Config.tnc.kissProtocol ? "KISS" : "TNC2") != "TNC2";
+        Config.tnc.tcpAllowlist              = newTncAllowlist;
+        Config.tnc.tcpInjection              = newTncInjection;
+        Config.tnc.mqttStats                 = false;
 
         Config.mqtt.active                  = fHas("mqtt.active");
         if (Config.mqtt.active) {

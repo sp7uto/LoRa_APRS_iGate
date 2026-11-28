@@ -23,6 +23,10 @@ jobs:
           /tmp/callsign-input-test
           node tests/config_generator.test.cjs
           node tests/callsign_web.test.cjs
+      - name: TNC access policy tests
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Iinclude tests/tnc_access_policy.cpp -o /tmp/tnc-access-test
+          /tmp/tnc-access-test
       - name: JavaScript syntax
         run: node --check data_embed/script.js
   build:

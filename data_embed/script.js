@@ -235,6 +235,8 @@ function loadSettings(settings) {
     SyslogBeaconOverTCPIP.disabled  = !SyslogCheckbox.checked;
 
     // TNC
+    document.getElementById("tnc.tcpAllowlist").value=settings.tnc?.tcpAllowlist ?? "";
+    document.getElementById("tnc.tcpInjection").checked=settings.tnc?.tcpInjection === true;
     if (settings.tnc) {
         document.getElementById("tnc.enableServer").checked             = settings.tnc.enableServer;
         document.getElementById("tnc.enableSerial").checked             = settings.tnc.enableSerial;

@@ -26,6 +26,7 @@
 #include "kiss_utils.h"
 #include "tnc_utils.h"
 #include "utils.h"
+#include "tnc_access_policy.h"
 
 
 extern Configuration    Config;
@@ -44,12 +45,15 @@ WiFiServer tncServer(TNC_PORT);
 
 String inputServerBuffer[INPUT_BUFFER_SIZE];
 String inputSerialBuffer = "";
+static tnc_access::Policy access;
 
 
 namespace TNC_Utils {
 
     void setup() {
         if (Config.tnc.enableServer && Config.digi.ecoMode == 0 && networkManager->hasActiveInterface()) {   // no WiFi STA/AP or Ethernet started = no TCP/IP stack
+            access=tnc_access::parse(Config.tnc.tcpAllowlist);
+            if(!access.valid)return;
             tncServer.stop();
             tncServer.begin();
             String host = "igate-" + Config.callsign;
@@ -72,18 +76,22 @@ namespace TNC_Utils {
     void checkNewClients() {
         WiFiClient new_client = tncServer.accept();
         if (new_client.connected()) {
+            if(!access.permits(tnc_access::key(new_client.remoteIP()))){new_client.stop();return;}
             for (int i = 0; i < MAX_CLIENTS; i++) {
                 WiFiClient* client = clients[i];
                 if (client == nullptr) {
                     clients[i] = new WiFiClient(new_client);
+                    inputServerBuffer[2+i]="";
                     Utils::println("New TNC client connected");
-                    break;
+                    return;
                 }
             }
+            new_client.stop();
         }
     }
 
     void processInputFrame(const String& frame, int bufferIndex, const String& protocolLabel) {
+        if(bufferIndex>=2 && bufferIndex<2+MAX_CLIENTS && (!clients[bufferIndex-2] || !access.permitsInjection(tnc_access::key(clients[bufferIndex-2]->remoteIP()),Config.tnc.tcpInjection)))return;
         if (bufferIndex != -1) {
             Utils::print("<--- Got from TNC (" + protocolLabel + ") : ");
             Utils::println(frame);
@@ -155,7 +163,8 @@ namespace TNC_Utils {
             auto client = clients[i];
             if (client != nullptr) {
                 if (client->connected()) {
-                    while (client->available() > 0) {
+                    unsigned int budget=256;
+                    while (budget-- && client->available() > 0) {
                         char character = client->read();
                         handleInputData(character, 2 + i);
                     }

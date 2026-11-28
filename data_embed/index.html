@@ -1805,6 +1805,12 @@ body{background:var(--msh-bg);color:var(--msh-text);font-family:"Inter",system-u
                                             <option value="TNC2">TNC2</option>
                                         </select>
                                     </div>
+                                    <div class="col-12 mt-3">
+                                        <label for="tnc.tcpAllowlist" class="form-label">TCP client IPv4 allowlist (space separated, max 16; blank = any RX client)</label>
+                                        <input class="form-control" id="tnc.tcpAllowlist" name="tnc.tcpAllowlist" type="text" spellcheck="false">
+                                        <div class="form-check form-switch mt-2"><input class="form-check-input" id="tnc.tcpInjection" name="tnc.tcpInjection" type="checkbox"><label for="tnc.tcpInjection" class="form-label">Allow TCP clients to originate RF / APRS-IS frames (requires allowlist)</label></div>
+                                        <small>TCP KISS is not authenticated. Use trusted LAN/VPN only. Serial and normal iGate/digipeater TX are unaffected.</small>
+                                    </div>
                                 </div>
                             </div>
                         </div>

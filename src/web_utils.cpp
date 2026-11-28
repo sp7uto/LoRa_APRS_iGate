@@ -20,6 +20,7 @@
 #include "network_manager.h"
 #include "configuration.h"
 #include "callsign_input_validation.h"
+#include "tnc_access_policy.h"
 #include "lora_utils.h"
 #include "ota_utils.h"
 #include "web_utils.h"
@@ -219,6 +220,14 @@ namespace WEB_Utils {
             return;
         }
 
+        const String newTncAllowlist = getParamStringSafe("tnc.tcpAllowlist", Config.tnc.tcpAllowlist);
+        const bool newTncInjection = request->hasParam("tnc.tcpInjection", true);
+        const auto tncPolicy = tnc_access::parse(newTncAllowlist);
+        if (!tncPolicy.valid || (newTncInjection && tncPolicy.count == 0)) {
+            request->send(400, "text/plain", "TNC: use up to 16 distinct IPv4 addresses; injection requires a nonempty allowlist.");
+            return;
+        }
+
         int networks = getParamIntSafe("wifi.APs");
 
         Config.wifiAPs = {};
@@ -345,6 +354,9 @@ namespace WEB_Utils {
         Config.tnc.acceptOwn                = request->hasParam("tnc.acceptOwn", true);
         Config.tnc.aprsBridgeActive         = request->hasParam("tnc.aprsBridgeActive", true);
         Config.tnc.kissProtocol             = getParamStringSafe("tnc.kissProtocol", Config.tnc.kissProtocol ? "KISS" : "TNC2") != "TNC2";
+        Config.tnc.tcpAllowlist              = newTncAllowlist;
+        Config.tnc.tcpInjection              = newTncInjection;
+        Config.tnc.mqttStats                 = request->hasParam("tnc.mqttStats", true);
 
         Config.mqtt.active                  = request->hasParam("mqtt.active", true);
         if (Config.mqtt.active) {

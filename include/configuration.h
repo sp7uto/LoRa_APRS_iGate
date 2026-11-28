@@ -141,6 +141,9 @@ public:
     bool    acceptOwn;
     bool    aprsBridgeActive;
     bool    kissProtocol;    // true = KISS, false = TNC2 -- applies to both Serial and TCP server
+    String  tcpAllowlist;
+    bool    tcpInjection = false;
+    bool    mqttStats = false;
 };
 
 class OTA {

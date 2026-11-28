@@ -180,6 +180,9 @@ bool Configuration::writeFile() {
         data["tnc"]["acceptOwn"]                    = tnc.acceptOwn;
         data["tnc"]["aprsBridgeActive"]             = tnc.aprsBridgeActive;
         data["tnc"]["kissProtocol"]                 = tnc.kissProtocol;
+        data["tnc"]["tcpAllowlist"]                 = tnc.tcpAllowlist;
+        data["tnc"]["tcpInjection"]                 = tnc.tcpInjection;
+        data["tnc"]["mqttStats"]                    = tnc.mqttStats;
 
         data["mqtt"]["active"]                      = mqtt.active;
         data["mqtt"]["server"]                      = mqtt.server;
@@ -414,12 +417,18 @@ bool Configuration::readFile() {
             data["tnc"]["enableSerial"].isNull() ||
             data["tnc"]["acceptOwn"].isNull() ||
             data["tnc"]["aprsBridgeActive"].isNull() ||
-            data["tnc"]["kissProtocol"].isNull()) needsRewrite = true;
+            data["tnc"]["kissProtocol"].isNull() ||
+            data["tnc"]["tcpAllowlist"].isNull() ||
+            data["tnc"]["tcpInjection"].isNull() ||
+            data["tnc"]["mqttStats"].isNull()) needsRewrite = true;
         tnc.enableServer                = data["tnc"]["enableServer"] | false;
         tnc.enableSerial                = data["tnc"]["enableSerial"] | false;
         tnc.acceptOwn                   = data["tnc"]["acceptOwn"] | false;
         tnc.aprsBridgeActive            = data["tnc"]["aprsBridgeActive"] | false;
         tnc.kissProtocol                = data["tnc"]["kissProtocol"] | true;
+        tnc.tcpAllowlist                = data["tnc"]["tcpAllowlist"] | "";
+        tnc.tcpInjection                = data["tnc"]["tcpInjection"] | false;
+        tnc.mqttStats                   = data["tnc"]["mqttStats"] | false;
 
         if (data["mqtt"]["active"].isNull() ||
             data["mqtt"]["server"].isNull() ||
@@ -597,6 +606,9 @@ void Configuration::setDefaultValues() {
     tnc.acceptOwn                   = false;
     tnc.aprsBridgeActive            = false;
     tnc.kissProtocol                = true;
+    tnc.tcpAllowlist                 = "";
+    tnc.tcpInjection                 = false;
+    tnc.mqttStats                    = false;
 
     mqtt.active                     = false;
     mqtt.server                     = "";
