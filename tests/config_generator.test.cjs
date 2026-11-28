@@ -59,3 +59,12 @@ assert.throws(()=>validateEdited(existing,changed,true));assert.throws(()=>valid
 assert.throws(()=>applyMobileTnc({...existing,digi:{...existing.digi,ecoMode:2}}));
 assert.throws(()=>applyMobileTnc({...existing,lora:{...existing.lora,rxActive:false}}));
 console.log("Mobile TCP KISS preset tests passed");
+
+const {validTncList}=ctx.module.exports;
+assert(validTncList("192.168.1.50 10.0.0.11"));assert(validTncList(""));
+for(const bad of ["1.2.3.256","1.2.3.4/24","1.2.3.4,2.3.4.5","1.2.3.4 1.2.3.4","127.0.0.1","192.168.1.02"])assert(!validTncList(bad));
+assert.equal(buildConfig({...v,mobileTnc:true,mobileTrust:true,mobileAllowlist:"192.168.1.50"}).tnc.tcpInjection,false);
+const inject=JSON.parse(JSON.stringify(changed));inject.tnc.tcpInjection=true;
+assert.throws(()=>validateEdited(changed,inject,true,true));inject.tnc.tcpAllowlist="192.168.1.50";assert.doesNotThrow(()=>validateEdited(changed,inject,true,true));
+inject.tnc.mqttStats=true;assert.throws(()=>validateEdited(changed,inject,true,true));inject.mqtt.active=true;inject.mqtt.topic="lora";assert.doesNotThrow(()=>validateEdited(changed,inject,true,true));
+console.log("TNC policy configuration tests passed");

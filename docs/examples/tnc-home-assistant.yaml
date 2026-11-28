@@ -1,0 +1,37 @@
+# Example only; merge into existing HA config (do not replace configuration.yaml).
+# Adjust base topic, entity IDs and notification target. Non-retained MQTT stats.
+mqtt:
+  sensor:
+    - name: "SP7UTO-10 TNC clients"
+      unique_id: sp7uto10_tnc_clients
+      state_topic: "lora/_tnc/SP7UTO-10/stats"
+      value_template: "{{ value_json.clients }}"
+      expire_after: 90
+    - name: "SP7UTO-10 TNC blocked"
+      unique_id: sp7uto10_tnc_blocked
+      state_topic: "lora/_tnc/SP7UTO-10/stats"
+      value_template: "{{ value_json.blocked }}"
+      expire_after: 90
+  binary_sensor:
+    - name: "SP7UTO-10 TNC listener"
+      unique_id: sp7uto10_tnc_listener
+      state_topic: "lora/_tnc/SP7UTO-10/stats"
+      value_template: "{{ 'ON' if value_json.listening else 'OFF' }}"
+      payload_on: "ON"
+      payload_off: "OFF"
+      expire_after: 90
+automation:
+  - alias: "SP7UTO-10 TNC listener unavailable"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.sp7uto_10_tnc_listener
+        to: "off"
+        for: "00:01:00"
+      - trigger: state
+        entity_id: binary_sensor.sp7uto_10_tnc_listener
+        to: "unavailable"
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: "SP7UTO-10 TNC"
+          message: "TCP listener stopped or MQTT telemetry unavailable. Check the gateway."

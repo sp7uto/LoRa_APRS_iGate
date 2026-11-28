@@ -30,3 +30,14 @@ PL: `tnc.tcpAllowlist` przyjmuje do 16 różnych IPv4 rozdzielonych spacjami, be
 EN: Up to 16 distinct IPv4 addresses separated by spaces, no CIDR. Empty `tnc.tcpAllowlist` allows receive clients, nonempty restricts connections. `tnc.tcpInjection` defaults OFF; TCP-originated RF/APRS-IS requires explicit opt-in and nonempty valid list. Normal iGate/digi TX and serial are unchanged. Legacy TCP clients become receive-only until explicitly enabled. IP filtering is not authentication; trusted LAN/VPN only, never expose port 8001 publicly. ESP32 and RP2350. Hardware tests pending.
 
 - PL/EN: [TNC monitoring](Configuration#tnc-monitoring--monitoring-tnc) — ESP32 session monitoring, link recovery and optional MQTT. Hardware validation pending.
+
+## Home Assistant and AWTRIX / Home Assistant i AWTRIX
+
+PL: Włącz MQTT na zaufanym brokerze i opcję `tnc.mqttStats`. Przykładowy topic bazowy: `lora`, znak SP7UTO-10; wynik: `lora/_tnc/SP7UTO-10/stats`. Dostosuj topic do istniejącego brokera. Nie zmieniaj działającej konfiguracji MQTT bez sprawdzenia ACL. Agregaty nie zawierają IP klientów ani treści wiadomości. Dane nie są retained, licznik od startu; brak danych przez 90 s oznacza unavailable (nie zero). Przykładowe pliki poniżej wymagają dostosowania identyfikatorów encji, MQTT i nazwy urządzenia AWTRIX. Automatyzacja alarmuje przy zatrzymaniu listenera lub braku danych przez 90 s i publikuje prosty licznik na AWTRIX; nie steruje radiem. Nie ma instalacji ani testów na rzeczywistym HA/AWTRIX.
+
+EN: Enable MQTT on a trusted broker and `tnc.mqttStats`. Example base topic `lora`, callsign SP7UTO-10: `lora/_tnc/SP7UTO-10/stats`. Adapt to your broker and ACL. Aggregate data has no client IP or message contents, non-retained, counters reset at boot; expire after 90 s, never treat unavailable as zero. Example YAML requires adaptation of entity IDs, MQTT prefix and AWTRIX device name. Notification on listener stopped or missing updates and an AWTRIX counter; no radio control. Not deployed or hardware-tested.
+
+- [Home Assistant MQTT sensors and automation examples](https://github.com/sp7uto/LoRa_APRS_iGate/blob/feature/wifi-network-management/docs/examples/tnc-home-assistant.yaml)
+- [AWTRIX example automation](https://github.com/sp7uto/LoRa_APRS_iGate/blob/feature/wifi-network-management/docs/examples/tnc-awtrix.yaml)
+
+Generator: in edit mode expand TNC, set exact client IPv4 addresses, opt in to TCP injection if needed, and enable MQTT stats only with configured MQTT. New configuration remains RX-only. The mobile preset resets TCP injection to OFF. Existing standard station TX and digipeater are unaffected. / W edytorze rozwiń TNC, podaj listę IPv4, jawnie zezwól na nadawanie TCP, opcjonalnie włącz MQTT. Nowa konfiguracja pozostaje RX-only; profil mobilny wyłącza nadawanie TCP, nie zmienia TX stacji.

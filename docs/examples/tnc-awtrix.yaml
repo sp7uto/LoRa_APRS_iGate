@@ -1,0 +1,15 @@
+# Example Home Assistant automation; replace AWTRIX_TOPIC with your MQTT prefix.
+# Add to automations.yaml or adapt in the HA UI. Stale data is removed by lifetime.
+- alias: "SP7UTO-10 TNC clients on AWTRIX"
+  triggers:
+    - trigger: mqtt
+      topic: "lora/_tnc/SP7UTO-10/stats"
+  conditions:
+    - condition: template
+      value_template: "{{ trigger.payload_json.listening == true }}"
+  actions:
+    - action: mqtt.publish
+      data:
+        topic: "AWTRIX_TOPIC/custom/sp7uto_tnc"
+        payload: '{{ {"text": "TNC " ~ trigger.payload_json.clients, "lifetime": 90, "duration": 5} | to_json }}'
+        retain: false
