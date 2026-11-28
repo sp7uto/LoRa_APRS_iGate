@@ -59,6 +59,20 @@ EN: Optional TCP KISS preset. New configs remain RX-only. Imported configs retai
 - [Official app documentation](https://wiki.lora-aprs.pl/lora_aprs_mobile_app/index/)
 - [CA2RXU fork TNC implementation](https://github.com/sp7uto/LoRa_APRS_iGate/blob/feature/wifi-network-management/src/tnc_utils.cpp)
 
+### Źródło aplikacji i podziękowania / App source and acknowledgements
+
+**PL:** LoRa APRS App jest niezależną aplikacją projektu [LoRa-APRS.pl](https://lora-aprs.pl/aplikacja-android), a nie częścią forka SP7UTO ani aplikacją stworzoną przez CA2RXU. Dziękujemy **SQ2CPA i SP2ATJ**, wymienionym jako autorzy serwisu LoRa-APRS.pl, oraz wszystkim twórcom i współpracownikom projektu za rozwój aplikacji, dokumentacji i polskiej sieci LoRa APRS. Wyrazy uznania za udostępnienie interfejsu standardowego KISS, który umożliwia współpracę z innymi rozwiązaniami krótkofalarskimi. Dziękujemy również Ricardo Guzmánowi (CA2RXU) za oryginalny firmware iGate/Digipeater, na którym opiera się nasz fork. 73!
+
+**EN:** LoRa APRS App is an independent application from the [LoRa-APRS.pl project](https://lora-aprs.pl/aplikacja-android), not part of the SP7UTO fork or an app developed by CA2RXU. We thank **SQ2CPA and SP2ATJ**, credited as authors of the LoRa-APRS.pl website, and all project developers and contributors for advancing the app, its documentation and the Polish LoRa APRS network. We appreciate the use of standard KISS, enabling interoperability with other amateur radio solutions. We also thank Ricardo Guzmán (CA2RXU) for the original iGate/Digipeater firmware on which this fork is based. 73!
+
+- [Oficjalna strona aplikacji / Official app page](https://lora-aprs.pl/aplikacja-android)
+- [Oficjalne pobieranie / Official download](https://app.lora-aprs.pl/download)
+- [Dokumentacja aplikacji / App documentation](https://wiki.lora-aprs.pl/lora_aprs_mobile_app/index/)
+- [Oryginalny firmware / Original firmware – CA2RXU](https://github.com/richonguzman/LoRa_APRS_iGate)
+
+PL: Powyższe odnośniki prowadzą do oficjalnych źródeł dystrybucji i dokumentacji aplikacji; nie oznaczają, że jej kod źródłowy znajduje się w naszym repozytorium. EN: These links point to official app distribution and documentation, not to application source code in our repository.
+
+
 ## TNC TCP access control / Kontrola dostępu TNC TCP
 
 PL: `tnc.tcpAllowlist` przyjmuje do 16 różnych IPv4 rozdzielonych spacjami, bez CIDR. Pusta lista pozwala odbierać z zaufanej sieci; niepusta ogranicza połączenia. `tnc.tcpInjection` domyślnie OFF. Wysyłanie ramek klienta do RF/APRS-IS wymaga włączenia opcji i niepustej listy. Normalne TX iGate/digi i Serial bez zmian. Starsza konfiguracja po aktualizacji wymaga świadomego ponownego włączenia wysyłania TCP. IP nie jest uwierzytelnianiem: tylko zaufana LAN/VPN, bez publicznego portu 8001. ESP32 i RP2350. Testy sprzętowe wymagane.

@@ -48,6 +48,20 @@ EN: Optional TCP KISS preset. New configs remain RX-only. Imported configs retai
 - [Official app documentation](https://wiki.lora-aprs.pl/lora_aprs_mobile_app/index/)
 - [CA2RXU fork TNC implementation](https://github.com/sp7uto/LoRa_APRS_iGate/blob/feature/wifi-network-management/src/tnc_utils.cpp)
 
+### Źródło aplikacji i podziękowania / App source and acknowledgements
+
+**PL:** LoRa APRS App jest niezależną aplikacją projektu [LoRa-APRS.pl](https://lora-aprs.pl/aplikacja-android), a nie częścią forka SP7UTO ani aplikacją stworzoną przez CA2RXU. Dziękujemy **SQ2CPA i SP2ATJ**, wymienionym jako autorzy serwisu LoRa-APRS.pl, oraz wszystkim twórcom i współpracownikom projektu za rozwój aplikacji, dokumentacji i polskiej sieci LoRa APRS. Wyrazy uznania za udostępnienie interfejsu standardowego KISS, który umożliwia współpracę z innymi rozwiązaniami krótkofalarskimi. Dziękujemy również Ricardo Guzmánowi (CA2RXU) za oryginalny firmware iGate/Digipeater, na którym opiera się nasz fork. 73!
+
+**EN:** LoRa APRS App is an independent application from the [LoRa-APRS.pl project](https://lora-aprs.pl/aplikacja-android), not part of the SP7UTO fork or an app developed by CA2RXU. We thank **SQ2CPA and SP2ATJ**, credited as authors of the LoRa-APRS.pl website, and all project developers and contributors for advancing the app, its documentation and the Polish LoRa APRS network. We appreciate the use of standard KISS, enabling interoperability with other amateur radio solutions. We also thank Ricardo Guzmán (CA2RXU) for the original iGate/Digipeater firmware on which this fork is based. 73!
+
+- [Oficjalna strona aplikacji / Official app page](https://lora-aprs.pl/aplikacja-android)
+- [Oficjalne pobieranie / Official download](https://app.lora-aprs.pl/download)
+- [Dokumentacja aplikacji / App documentation](https://wiki.lora-aprs.pl/lora_aprs_mobile_app/index/)
+- [Oryginalny firmware / Original firmware – CA2RXU](https://github.com/richonguzman/LoRa_APRS_iGate)
+
+PL: Powyższe odnośniki prowadzą do oficjalnych źródeł dystrybucji i dokumentacji aplikacji; nie oznaczają, że jej kod źródłowy znajduje się w naszym repozytorium. EN: These links point to official app distribution and documentation, not to application source code in our repository.
+
+
 ## Home Assistant and AWTRIX / Home Assistant i AWTRIX
 
 PL: Włącz MQTT na zaufanym brokerze i opcję `tnc.mqttStats`. Przykładowy topic bazowy: `lora`, znak SP7UTO-10; wynik: `lora/_tnc/SP7UTO-10/stats`. Dostosuj topic do istniejącego brokera. Nie zmieniaj działającej konfiguracji MQTT bez sprawdzenia ACL. Agregaty nie zawierają IP klientów ani treści wiadomości. Dane nie są retained, licznik od startu; brak danych przez 90 s oznacza unavailable (nie zero). Przykładowe pliki poniżej wymagają dostosowania identyfikatorów encji, MQTT i nazwy urządzenia AWTRIX. Automatyzacja alarmuje przy zatrzymaniu listenera lub braku danych przez 90 s i publikuje prosty licznik na AWTRIX; nie steruje radiem. Nie ma instalacji ani testów na rzeczywistym HA/AWTRIX.
