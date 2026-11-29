@@ -55,7 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           src=docs/wifi-network-management/wiki
-          for page in Home Configuration Configuration-Generator Hardware Installation Network-Failover APRS-IS Backup-and-Restore Testing Troubleshooting Changelog Roadmap _Sidebar _Footer; do
+          for page in Home Configuration Configuration-Generator Hardware Installation Network-Failover APRS-IS Backup-and-Restore Testing Troubleshooting Changelog Roadmap Web-Installer _Sidebar _Footer; do
             test -s "$src/$page.md"
           done
       - uses: actions/setup-python@v5
@@ -90,7 +90,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # These thirteen pages were already adopted manually as this project's
           # versioned Wiki. Preserve existing Git history and all unrelated pages.
-          for page in Home Configuration Configuration-Generator Hardware Installation Network-Failover APRS-IS Backup-and-Restore Testing Troubleshooting Changelog Roadmap _Sidebar _Footer; do
+          for page in Home Configuration Configuration-Generator Hardware Installation Network-Failover APRS-IS Backup-and-Restore Testing Troubleshooting Changelog Roadmap Web-Installer _Sidebar _Footer; do
             cp "$GITHUB_WORKSPACE/docs/wifi-network-management/wiki/$page.md" "$page.md"
             git add -- "$page.md"
           done

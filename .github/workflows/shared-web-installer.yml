@@ -8,6 +8,7 @@ on:
       - 'tools/package_web_installer.py'
       - 'tools/publish_web_installer.py'
       - 'tests/test_web_installer_layout.py'
+      - 'tests/test_web_installer_browser.py'
       - 'src/**'
       - 'include/**'
       - 'data/**'
@@ -33,6 +34,13 @@ jobs:
           persist-credentials: false
       - run: python3 tests/test_web_installer_layout.py
       - run: node --check docs/web-installer/installer.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          python tests/test_web_installer_browser.py
       - id: plan
         shell: bash
         run: |
