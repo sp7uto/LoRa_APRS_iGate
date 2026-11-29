@@ -21,6 +21,10 @@ Per-network IPv4 addressing and Wi-Fi management for unattended APRS gateways. T
 
 [**Uruchom generator / Launch configuration generator**](https://sp7uto.github.io/LoRa_APRS_iGate/config-generator/) — GitHub Pages (requires activation / wymaga aktywacji).
 
+PL: Konfigurator umożliwia migrację oryginalnych kopii CA2RXU do obu forków SP7UTO bez nadpisywania dotychczasowych ustawień. EN: The generator migrates original CA2RXU backups to both SP7UTO forks without overwriting existing settings.
+
+[Migracja CA2RXU → SP7UTO / Migration guide](Configuration-Generator#migracja-ca2rxu--sp7uto--migration-from-ca2rxu-to-sp7uto)
+
 ## 📚 Dokumentacja / Documentation
 
 - [Hardware](Hardware)

@@ -56,3 +56,11 @@ if ($LASTEXITCODE -ne 0) { throw "Verification failed" }
 ```
 
 This is a proposed test procedure, not a verified recovery on SP7UTO-10. / Procedura nie została jeszcze sprawdzona na SP7UTO-10.
+
+## Migracja konfiguracji JSON / JSON configuration migration
+
+PL: Przed migracją zachowaj oryginalną kopię. Skorzystaj ze wspólnego generatora, wybierz docelowy fork i eksportuj osobny plik. Dodawane są brakujące pola Wi-Fi i TNC; TCP injection pozostaje domyślnie wyłączone. Nie nadpisuj oryginalnego backupu. Powrót do CA2RXU wymaga oryginalnego firmware i pierwotnego JSON.
+
+EN: Retain the original backup, use the shared generator, select the target fork and export a separate file. Missing Wi-Fi and TNC fields are added; TCP injection defaults to off. Never overwrite the original backup. Rollback requires upstream firmware and original JSON.
+
+[Migracja CA2RXU → SP7UTO / Migration guide](Configuration-Generator#migracja-ca2rxu--sp7uto--migration-from-ca2rxu-to-sp7uto)

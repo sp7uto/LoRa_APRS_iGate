@@ -21,10 +21,11 @@ EN: One offline generator supports iGate/Digipeater and Tracker/TNC. Select devi
 
 1. [Konfiguracja iGate / iGate configuration](#konfiguracja-igate--igate-configuration)
 2. [Konfiguracja Trackera / Tracker configuration](#konfiguracja-trackera--tracker-configuration)
-3. [Walidacja i bezpieczny eksport / Validation and safe export](#walidacja-i-bezpieczny-eksport--validation-and-safe-export)
-4. [Home Assistant i AWTRIX / Home Assistant and AWTRIX](#home-assistant-and-awtrix--home-assistant-i-awtrix)
-5. [Aplikacja mobilna / Mobile app](#lora-aprs-mobile-app-android--aplikacja-mobilna)
-6. [Podziękowania / Acknowledgements](#źródło-aplikacji-i-podziękowania--app-source-and-acknowledgements)
+3. [Migracja CA2RXU → SP7UTO / Migration](#migracja-ca2rxu--sp7uto--migration-from-ca2rxu-to-sp7uto)
+4. [Walidacja i bezpieczny eksport / Validation and safe export](#walidacja-i-bezpieczny-eksport--validation-and-safe-export)
+5. [Home Assistant i AWTRIX / Home Assistant and AWTRIX](#home-assistant-and-awtrix--home-assistant-i-awtrix)
+6. [Aplikacja mobilna / Mobile app](#lora-aprs-mobile-app-android--aplikacja-mobilna)
+7. [Podziękowania / Acknowledgements](#źródło-aplikacji-i-podziękowania--app-source-and-acknowledgements)
 
 ## Konfiguracja iGate / iGate configuration
 
@@ -95,6 +96,50 @@ PL: Profil kolejowy wykorzystuje standardowy symbol lokomotywy `/=` (tabela `/`,
 
 [APRS symbol table](https://www.aprspedia.com/doku.php?id=reference%3Aaprs_symbol_tables)
 
+## Migracja CA2RXU → SP7UTO / Migration from CA2RXU to SP7UTO
+
+PL: Wspólny [konfigurator](https://sp7uto.github.io/LoRa_APRS_iGate/config-generator/) pozwala wczytać oryginalny JSON CA2RXU i przygotować osobny plik dla eksperymentalnego forka SP7UTO. Nie zmienia pliku wejściowego ani firmware urządzenia. Wybierz właściwy typ urządzenia, zaimportuj kopię i ustaw docelowy firmware SP7UTO. 
+
+EN: The shared [generator](https://sp7uto.github.io/LoRa_APRS_iGate/config-generator/) imports an original CA2RXU JSON and produces a separate file for the experimental SP7UTO fork. Neither the input file nor device firmware is changed. Select the matching device type, import its backup and choose SP7UTO as the target firmware.
+
+| Typ / Device | Operacja / Action | Plik wynikowy / Output |
+| --- | --- | --- |
+| Tracker | Dodaj profil / Append profile (3 → 4) | `TrackerConfigurationModified-SP7UTO.json` |
+| iGate | Migruj do SP7UTO — uzupełnij pola forka / Migrate to SP7UTO — add fork fields | `iGateConfigurationModified-SP7UTO.json` |
+
+### Tracker: trzy → cztery profile / Three → four slots
+
+PL: W trybie Tracker wczytaj kopię CA2RXU, wybierz sprzęt i SP7UTO Enhanced Fork, wybierz brakujący profil (np. pociąg) i kliknij **Dodaj profil**. Generator wyprowadza znak bazowy z pierwszego profilu, blokuje duplikat znaku i zachowuje pozostałe trzy profile, ich kolejność, parametry LoRa, hasła, GPS, BLE i nieznane klucze. Przykładowy czwarty profil: SP7UTO-6, symbol `/=`, SmartBeacon 2 (Car/Fast). Import sugeruje wariant według liczby profili, nie wykrywa firmware urządzenia. Sprawdź ustawienia, potwierdź RF/sprzęt, zweryfikuj konfigurację i pobierz JSON.
+
+EN: In Tracker mode import the CA2RXU backup, select hardware and SP7UTO Enhanced Fork, choose a missing preset (e.g. train) and click **Append profile**. The generator derives the base callsign from the first profile, blocks duplicate callsigns, preserves the original three slots and their order, LoRa, passwords, GPS, BLE and unknown keys. Example fourth profile: SP7UTO-6, symbol `/=`, SmartBeacon 2 (Car/Fast). Import suggests the target by slot count, not actual device firmware. Review settings, confirm RF/hardware, validate and download JSON.
+
+### iGate: uzupełnienie pól forka / Add fork fields
+
+PL: W trybie iGate wczytaj kopię CA2RXU, wybierz SP7UTO Enhanced Fork i kliknij **Migruj do SP7UTO — uzupełnij pola forka**. Dodawane są tylko brakujące ustawienia; istniejące wartości nie są nadpisywane. Kolejna migracja nie powiela pól. Dotychczasowe sieci i ich kolejność, hasła, znak, pozycja, APRS-IS/passcode, TX, digi, MQTT i nieznane klucze pozostają zachowane w JSON. Jeśli nie ma sekcji TNC, generator dodaje ją z wartościami domyślnymi.
+
+EN: In iGate mode import the CA2RXU backup, select SP7UTO Enhanced Fork and click **Migrate to SP7UTO — add fork fields**. Only missing settings are added, existing values are never overwritten. Repeated migration is idempotent. Networks and their order, credentials, callsign, position, APRS-IS/passcode, TX, digi, MQTT and unknown keys are retained in the JSON. If TNC is absent, the generator adds the default TNC section.
+
+| Nowe pole / New field | Domyślnie / Default |
+| --- | --- |
+| `wifi.AP[].dhcp` | true |
+| `wifi.AP[].ip`, `gateway`, `subnet`, `dns1`, `dns2` | Empty / Puste |
+| `wifi.aprsFailover` | false |
+| `tnc.tcpAllowlist` | Empty / Pusta |
+| `tnc.tcpInjection` | false |
+| `tnc.mqttStats` | false |
+
+PL: Pusta lista IPv4 pozwala na odbiór przez klientów TCP w zaufanej sieci, nie na nadawanie. Dotychczasowy klient KISS TCP może utracić możliwość nadawania do czasu jawnego włączenia injection i wpisania jego adresu IPv4. Nie włączaj nowych funkcji automatycznie. Sprawdź różnice i przeprowadź walidację przed eksportem. W przypadku urządzeń RP2350/Ethernet ten tryb nie jest obsługiwany.
+
+EN: Empty IPv4 allowlist permits TCP reception on a trusted network, not transmission. Existing KISS TCP clients may lose transmission capability until injection is explicitly enabled and their IPv4 addresses are listed. Do not automatically enable new features. Review differences and validate before export. RP2350/Ethernet backups are not supported by this mode.
+
+### Bezpieczny import i powrót / Safe restore and rollback
+
+PL: Zachowaj oryginalny JSON i firmware poza urządzeniem. Podsumowanie maskuje hasła, ale plik JSON zawiera je jawnie. Generator pracuje lokalnie i nie aktualizuje urządzenia. Przywracaj zmodyfikowany JSON tylko do odpowiedniego forka po weryfikacji sprzętowej; Restore → sprawdzenie → Save. Eksport czterech profili Trackera lub znanych pól iGate SP7UTO do CA2RXU jest blokowany; nie ma automatycznego usuwania danych. Powrót: oryginalny firmware i oryginalna kopia JSON. Zachowanie nieznanych pól przez generator nie gwarantuje ich zachowania przez firmware po Save. Test logiki generatora wykonano, fizyczne testy migracji pozostają wymagane.
+
+EN: Keep the original JSON and firmware separately. Diff review masks passwords, but JSON stores them in plaintext. The generator runs locally and does not update the device. Restore the migrated JSON only to the matching fork after hardware verification; Restore → inspect → Save. Export of four tracker slots or known iGate fork fields to CA2RXU is blocked; no automatic destructive downgrade. Rollback uses original firmware and original JSON. Unknown fields preserved by the generator may be discarded by firmware on Save. Generator logic has been tested; physical migration tests are still required.
+
+[Tracker Wiki](https://github.com/sp7uto/LoRa_APRS_Tracker/wiki) · [iGate Wiki](https://github.com/sp7uto/LoRa_APRS_iGate/wiki)
+
 ## Walidacja i bezpieczny eksport / Validation and safe export
 
 PL: Przed eksportem sprawdź typ urządzenia, wersję firmware, parametry RF i sprzęt, poprawność znaku oraz podsumowanie różnic. Hasła są maskowane w podglądzie, lecz zapisane jawnie w JSON. Zachowaj kopię oryginalnej konfiguracji. Generator nie zapisuje nic na radiu; Restore i Save wykonujesz w panelu odpowiedniego urządzenia. Zgodność na sprzęcie pozostaje do potwierdzenia.
@@ -159,9 +204,3 @@ PL: Odnośniki prowadzą do niezależnego projektu aplikacji, nie do jej kodu ź
 
 - [Oryginalny iGate / Original iGate – CA2RXU](https://github.com/richonguzman/LoRa_APRS_iGate)
 - [Oryginalny Tracker / Original Tracker – CA2RXU](https://github.com/richonguzman/LoRa_APRS_Tracker)
-
-### Pełna migracja iGate CA2RXU → SP7UTO / Complete migration
-
-PL: W trybie importu wybierz SP7UTO i kliknij **Migruj do SP7UTO — uzupełnij pola forka**. Brakujące ustawienia DHCP/static IPv4, APRS-IS failover, TCP allowlist, TCP injection i MQTT TNC stats otrzymują wartości domyślne firmware: DHCP włączone, adresy puste, failover/injection/stats wyłączone, allowlist pusta (dowolny klient RX w zaufanej sieci). Zachowane są istniejące wartości, także TX, digi, TNC, hasła i nieznane klucze. Istniejący klient TCP może po migracji utracić możliwość nadawania, dopóki nie zezwolisz na injection i nie ustawisz listy IPv4. Sprawdź różnice i eksportuj osobny JSON. Powrót do CA2RXU wymaga oryginalnej kopii.
-
-EN: In import mode select SP7UTO and click **Migrate to SP7UTO — add fork fields**. Missing DHCP/static IPv4, APRS-IS failover, TCP allowlist, injection and MQTT TNC statistics receive firmware defaults: DHCP enabled, addresses empty, failover/injection/stats disabled, allowlist empty (any RX client on a trusted network). Existing TX, digi, TNC, credentials and unknown fields are preserved. An existing TCP client may lose transmit capability until injection and an explicit IPv4 allowlist are configured. Review changes and export a separate JSON. Return to CA2RXU using the original backup.
