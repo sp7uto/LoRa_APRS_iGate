@@ -71,7 +71,7 @@ console.log("TNC policy configuration tests passed");
 
 const tc={module:{exports:{}},TextEncoder};vm.runInNewContext(html.match(/<script id="trackerLogic">([\s\S]*?)<\/script>/)[1],tc);
 const {trackerBuild,trackerParse,trackerFill,trackerValidate,trackerKiss}=tc.module.exports;
-for(const [role,ssid,setting] of [["bike",4,1],["runner",7,0],["car",9,2]]){
+for(const [role,ssid,setting] of [["bike",4,1],["runner",7,0],["car",9,2],["train",6,2]]){
  const t=trackerBuild("sp7uto",role,"local","v3gps",true,"example-password");
  assert.equal(t.beacons.length,3);assert.equal(t.lora.length,4);assert.equal(t.beacons[0].callsign,"SP7UTO-"+ssid);assert.equal(t.beacons[0].smartBeaconSetting,setting);
  assert(t.lora.every(x=>x.frequency===434855000&&x.spreadingFactor===9&&x.codingRate4===7));assert(t.bluetooth.active&&t.bluetooth.useKISS&&t.bluetooth.useBLE&&!t.bluetooth.sendNMEA);
@@ -86,3 +86,5 @@ importedTracker.beacons[1].callsign="SP7 UTO-7";assert.throws(()=>trackerValidat
 assert.throws(()=>trackerParse(JSON.stringify({...t,beacons:t.beacons.slice(0,1)})));
 assert(trackerBuild("SP7UTO","car","local","v3tnc",true,"example-password").other.disableGPS);
 console.log("Tracker generator schema, roles, import, validation tests passed");
+
+const train=trackerBuild("SP7UTO","train","local","v3gps",true,"example-password",["car","bike"]);assert.equal(train.beacons[0].symbol,"=");assert.equal(train.beacons[0].overlay,"/");assert.equal(train.beacons[0].callsign,"SP7UTO-6");assert.equal(train.bluetooth.deviceName,"SP7UTO-6");assert.equal(train.beacons[0].profileLabel,"Train");assert.equal(train.beacons[1].callsign,"SP7UTO-9");assert.equal(train.beacons[2].callsign,"SP7UTO-4");assert.doesNotThrow(()=>trackerValidate(train,"v3gps",true));assert.throws(()=>trackerBuild("SP7UTO","train","local","v3gps",true,"example-password",["train","bike"]));console.log("Train profile and three-slot selection tests passed");

@@ -159,6 +159,18 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     tr_result = Path(tmp) / "tracker-modified.json"
     d.value.save_as(tr_result)
     assert json.loads(tr_result.read_text()) == tracker
+    page.locator("#trackerRole").select_option("train")
+    page.locator("#trackerRole2").select_option("car")
+    page.locator("#trackerRole3").select_option("bike")
+    page.locator("#trackerBuild").click()
+    assert page.locator('[data-tracker-path="beacons.0.callsign"]').input_value() == "SP7UTO-6"
+    assert page.locator('[data-tracker-path="beacons.0.symbol"]').input_value() == "="
+    assert page.locator('[data-tracker-path="beacons.0.overlay"]').input_value() == "/"
+    assert page.locator('[data-tracker-path="beacons.1.callsign"]').input_value() == "SP7UTO-9"
+    assert page.locator('[data-tracker-path="beacons.2.callsign"]').input_value() == "SP7UTO-4"
+    page.locator("#trackerConfirm").check()
+    page.locator("#trackerReview").click()
+    assert page.locator("#trackerDownload").is_enabled()
     page.locator("#deviceType").select_option("igate")
     assert page.locator("#editPanel").is_visible()
     assert not errors, errors

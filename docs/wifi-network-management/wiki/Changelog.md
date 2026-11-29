@@ -45,3 +45,5 @@ Generator: in edit mode expand TNC, set exact client IPv4 addresses, opt in to T
 - PL/EN: Added official LoRa APRS App sources and acknowledgements to SQ2CPA, SP2ATJ, project contributors and CA2RXU. / Dodano oficjalne źródła aplikacji i podziękowania.
 
 - PL/EN: Unified iGate / Tracker generator with separate schemas, three beacon and four RF profiles, BLE/KISS and offline import/validation. See [Configuration Generator](Configuration-Generator). Hardware validation pending. / Generator obu urządzeń, profile i walidacja; testy sprzętowe oczekują.
+
+- PL/EN: Added Train / Pociąg preset (-6 suggested, `/=` locomotive, SmartBeacon Fast), with explicit selection of three distinct beacon slots from four presets. / Dodano profil pociągu i wybór trzech profili spośród czterech.
