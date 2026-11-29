@@ -30,11 +30,11 @@
 <label><span data-pl="Platforma (do walidacji, nie zapisywana w JSON)" data-en="Board (validation only, not saved to JSON)">Platforma (do walidacji, nie zapisywana w JSON)</span><select id="trackerBoard"><option value="v3gps">Heltec V3/V3.1 GPS — 430–440 MHz</option><option value="v3tnc">Heltec V3/V3.1 TNC (no GPS) — 430–440 MHz</option><option value="other">Other CA2RXU board / Inna płytka (verify hardware)</option></select></label>
 <div class="buttons"><button type="button" id="trackerNew" data-pl="Nowa konfiguracja" data-en="New configuration">Nowa konfiguracja</button><button type="button" id="trackerImport" data-pl="Wczytaj kopię Trackera" data-en="Import tracker backup">Wczytaj kopię Trackera</button><input hidden type="file" id="trackerFile" accept=".json,application/json"></div>
 <label><span data-pl="Znak bazowy (bez SSID)" data-en="Base callsign (no SSID)">Znak bazowy (bez SSID)</span><input id="trackerBase" placeholder="SP0ABC" spellcheck="false"></label>
-<label><span data-pl="Profil startowy" data-en="Startup profile">Profil startowy</span><select id="trackerRole"><option value="bike">Rower / Bicycle (-4)</option><option value="runner">Biegacz / Runner (-7)</option><option value="car">Samochód / Car (-9)</option><option value="train">🚆 Pociąg / Train (-6)</option></select></label><label><span data-pl="Drugi profil beacon" data-en="Second beacon profile">Drugi profil beacon</span><select id="trackerRole2"></select></label><label><span data-pl="Trzeci profil beacon" data-en="Third beacon profile">Trzeci profil beacon</span><select id="trackerRole3"></select></label><small data-pl="Cztery gotowe typy, trzy miejsca w firmware. Wybierz dwa dodatkowe profile. Pociąg: symbol /=, SSID -6 (propozycja, nie obowiązkowy standard), SmartBeacon Car/Fast." data-en="Four presets, three firmware slots. Choose two additional profiles. Train: /= symbol, suggested SSID -6 (not a mandatory standard), Car/Fast SmartBeacon.">Cztery gotowe typy, trzy miejsca w firmware. Wybierz dwa dodatkowe profile. Pociąg: symbol /=, SSID -6 (propozycja), SmartBeacon Car/Fast.</small>
+<label><span data-pl="Docelowy firmware Trackera" data-en="Target tracker firmware">Docelowy firmware Trackera</span><select id="trackerFirmware"><option value="3">CA2RXU — 3 beacon profiles</option><option value="4">SP7UTO — 4 beacon profiles (experimental)</option></select></label><label><span data-pl="Profil startowy" data-en="Startup profile">Profil startowy</span><select id="trackerRole"><option value="bike">Rower / Bicycle (-4)</option><option value="runner">Biegacz / Runner (-7)</option><option value="car">Samochód / Car (-9)</option><option value="train">🚆 Pociąg / Train (-6)</option></select></label><label><span data-pl="Drugi profil beacon" data-en="Second beacon profile">Drugi profil beacon</span><select id="trackerRole2"></select></label><label><span data-pl="Trzeci profil beacon" data-en="Third beacon profile">Trzeci profil beacon</span><select id="trackerRole3"></select></label><small data-pl="Cztery gotowe typy. CA2RXU: trzy miejsca; SP7UTO: cztery miejsca. Pociąg: symbol /=, SSID -6 (propozycja, nie obowiązkowy standard), SmartBeacon Car/Fast." data-en="Four presets. CA2RXU: three slots; SP7UTO: four slots. Train: /= symbol, suggested SSID -6 (not a mandatory standard), Car/Fast SmartBeacon.">Cztery gotowe typy. CA2RXU: trzy miejsca; SP7UTO: cztery miejsca. Pociąg: symbol /=, SSID -6 (propozycja), SmartBeacon Car/Fast.</small>
 <label><span data-pl="Profil radiowy dla nowej konfiguracji" data-en="Radio preset for new configuration">Profil radiowy dla nowej konfiguracji</span><select id="trackerRadio"><option value="local">434.855 MHz · SF9 · CR4/7 · BW125 (SP7UTO example)</option><option value="standard">433.775 MHz · SF12 · CR4/5 · BW125 (CA2RXU)</option></select></label>
 <label class="check"><input type="checkbox" id="trackerMobile" checked><span data-pl="BLE + KISS dla aplikacji LoRa APRS (NMEA OFF)" data-en="BLE + KISS for LoRa APRS app (NMEA OFF)">BLE + KISS dla aplikacji LoRa APRS (NMEA OFF)</span></label>
 <button type="button" id="trackerBuild" class="primary" data-pl="Utwórz profil do edycji" data-en="Create editable profile">Utwórz profil do edycji</button>
-<small data-pl="Trzy profile beacon i cztery profile LoRa wymagane przez firmware. Wybrany profil jest pierwszy (startowy). Nowa konfiguracja ma cztery identyczne bezpiecznie wybrane profile RF, które można edytować. Nie jest to uniwersalny plan częstotliwości." data-en="Firmware requires three beacon and four LoRa profiles. Selected profile is first (startup). New config has four identical selected RF profiles, editable individually. Not a universal band plan.">Trzy profile beacon i cztery profile LoRa wymagane przez firmware. Wybrany profil jest pierwszy (startowy). Nowa konfiguracja ma cztery identyczne wybrane profile RF, które można edytować.</small>
+<small data-pl="Trzy lub cztery profile beacon (zależnie od firmware) i cztery profile LoRa. Wybrany profil jest pierwszy (startowy). Nowa konfiguracja ma cztery identyczne bezpiecznie wybrane profile RF, które można edytować. Nie jest to uniwersalny plan częstotliwości." data-en="Firmware requires three or four beacon profiles (target dependent) and four LoRa profiles. Selected profile is first (startup). New config has four identical selected RF profiles, editable individually. Not a universal band plan.">Trzy lub cztery profile beacon (zależnie od firmware) i cztery profile LoRa. Wybrany profil jest pierwszy (startowy). Nowa konfiguracja ma cztery identyczne wybrane profile RF, które można edytować.</small>
 <output id="trackerStatus" role="status"></output></section>
 <div id="trackerEdit" hidden><section><h2 data-pl="Edycja konfiguracji Trackera" data-en="Edit tracker configuration">Edycja konfiguracji Trackera</h2><p id="trackerSource"></p><div class="buttons"><button type="button" id="trackerUpgrade" data-pl="Uzupełnij brakujące pola" data-en="Fill missing fields">Uzupełnij brakujące pola</button><button type="button" id="trackerReset" data-pl="Cofnij zmiany" data-en="Reset changes">Cofnij zmiany</button><button type="button" id="trackerKiss">BLE / KISS · NMEA OFF</button></div>
 <p data-pl="Profil aplikacji nie zmienia beaconów, RF ani GPS. BLE nie ma tu dodatkowej kontroli dostępu; aplikacja może inicjować transmisje. Niezależna blokada TCP z forka iGate nie istnieje w oryginalnym trackerze." data-en="App preset does not alter beacons, RF or GPS. BLE has no added access control here; app can originate transmissions. The iGate fork TCP injection guard is not in upstream tracker firmware.">Profil aplikacji nie zmienia beaconów, RF ani GPS. BLE nie ma tu dodatkowej kontroli dostępu; aplikacja może inicjować transmisje.</p></section>
@@ -305,7 +305,7 @@ const trackerOwn=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
 const trackerRoles={bike:{ssid:4,symbol:"b",setting:1,label:"Bicycle"},runner:{ssid:7,symbol:"[",setting:0,label:"Runner"},car:{ssid:9,symbol:">",setting:2,label:"Car"},train:{ssid:6,symbol:"=",setting:2,label:"Train"}};
 function trackerCall(s){return typeof s==="string"&&/^[A-Z0-9]{3,6}(?:-(?:[0-9]|1[0-5]))?$/.test(s)&&!(/[^A-Z0-9-]/.test(s))&&/[A-Z]/.test(s)&&/[0-9]/.test(s)&&!/^N[O0]CALL/.test(s)}
 function trackerShape(c){
- trackerRequire(trackerRecord(c)&&!trackerOwn(c,"aprs_is")&&!trackerOwn(c,"beacon")&&Array.isArray(c.beacons)&&c.beacons.length===3&&c.beacons.every(trackerRecord)&&Array.isArray(c.lora)&&c.lora.length===4&&c.lora.every(trackerRecord),"Tracker requires exactly 3 beacon and 4 LoRa profiles; not an iGate / Tracker wymaga 3 profili beacon i 4 LoRa.");
+ trackerRequire(trackerRecord(c)&&!trackerOwn(c,"aprs_is")&&!trackerOwn(c,"beacon")&&Array.isArray(c.beacons)&&[3,4].includes(c.beacons.length)&&c.beacons.every(trackerRecord)&&Array.isArray(c.lora)&&c.lora.length===4&&c.lora.every(trackerRecord),"Tracker requires 3 or 4 beacon and 4 LoRa profiles; not an iGate / Tracker wymaga 3 lub 4 profili beacon i 4 LoRa.");
  for(const k of Object.keys(TRACKER_DEFAULTS))if(k!=="beacons"&&k!=="lora"&&trackerOwn(c,k))trackerRequire(trackerRecord(c[k]),"Invalid section: "+k);
  return c;
 }
@@ -315,34 +315,37 @@ function trackerParse(raw){
  function check(v,depth=0){trackerRequire(depth<=25,"JSON nesting too deep");if(v&&typeof v==="object")for(const k of Object.keys(v)){trackerRequire(!["__proto__","constructor","prototype"].includes(k),"Unsafe JSON key");check(v[k],depth+1)}}
  check(c);return trackerShape(c);
 }
+function trackerBeaconDefault(i){return TRACKER_DEFAULTS.beacons[i]??{...TRACKER_DEFAULTS.beacons[0],symbol:"=",profileLabel:"Train",smartBeaconSetting:2};}
 function trackerFill(c){
  trackerShape(c);
  for(const k of Object.keys(TRACKER_DEFAULTS)){
-  if(k==="beacons"||k==="lora"){for(let i=0;i<c[k].length;i++)for(const [key,val] of Object.entries(TRACKER_DEFAULTS[k][i]))if(!trackerOwn(c[k][i],key))c[k][i][key]=trackerCopy(val)}
+  if(k==="beacons"||k==="lora"){for(let i=0;i<c[k].length;i++)for(const [key,val] of Object.entries(k==="beacons"?trackerBeaconDefault(i):TRACKER_DEFAULTS[k][i]))if(!trackerOwn(c[k][i],key))c[k][i][key]=trackerCopy(val)}
   else{if(!trackerOwn(c,k))c[k]={};for(const [key,val] of Object.entries(TRACKER_DEFAULTS[k]))if(!trackerOwn(c[k],key))c[k][key]=trackerCopy(val)}
  }
  return c;
 }
 function trackerKiss(c){if(!trackerOwn(c,"bluetooth"))c.bluetooth={};trackerRequire(trackerRecord(c.bluetooth),"Invalid Bluetooth section");Object.assign(c.bluetooth,{active:true,useBLE:true,useKISS:true,sendNMEA:false});if(!c.bluetooth.deviceName)c.bluetooth.deviceName=c.beacons[0].callsign;return c}
-function trackerBuild(base,role,radio,board,mobile,password,extras){
+function trackerBuild(base,role,radio,board,mobile,password,extras,count=3){
  trackerRequire(typeof base==="string"&&!/[^A-Za-z0-9]/.test(base)&&trackerCall(base.toUpperCase()),"Invalid base callsign, no spaces or SSID / Błędny znak bazowy, bez spacji i SSID");
  trackerRequire(trackerOwn(trackerRoles,role)&&["local","standard"].includes(radio)&&["v3gps","v3tnc","other"].includes(board),"Select valid preset / Wybierz profil");
  trackerRequire(typeof password==="string"&&/^[\x20-\x7e]{12,63}$/.test(password),"Wi-Fi AP password: 12–63 ASCII");
- const c=trackerCopy(TRACKER_DEFAULTS);const order=[role,...(extras??Object.keys(trackerRoles).filter(k=>k!==role).slice(0,2))];
- trackerRequire(order.length===3&&new Set(order).size===3&&order.every(k=>trackerOwn(trackerRoles,k)),"Select three distinct beacon profiles / Wybierz trzy różne profile beacon");
+ trackerRequire([3,4].includes(count),"Invalid target firmware");
+ const c=trackerCopy(TRACKER_DEFAULTS);const order=[role,...(extras??Object.keys(trackerRoles).filter(k=>k!==role).slice(0,count-1))];
+ if(count===4&&order.length===3&&new Set(order).size===3)order.push(Object.keys(trackerRoles).find(k=>!order.includes(k)));
+ trackerRequire(order.length===count&&new Set(order).size===count&&order.every(k=>trackerOwn(trackerRoles,k)),"Select distinct beacon profiles / Wybierz różne profile beacon");
  c.beacons=order.map(k=>{const p=trackerRoles[k];return {...TRACKER_DEFAULTS.beacons[0],callsign:base.toUpperCase()+"-"+p.ssid,symbol:p.symbol,overlay:"/",smartBeaconSetting:p.setting,profileLabel:p.label}});
  const rf=radio==="local"?{frequency:434855000,spreadingFactor:9,codingRate4:7,signalBandwidth:125000,power:10}:{frequency:433775000,spreadingFactor:12,codingRate4:5,signalBandwidth:125000,power:10};
  c.lora=Array.from({length:4},()=>trackerCopy(rf));c.wifiAP.password=password;c.bluetooth.deviceName=c.beacons[0].callsign;c.bluetooth.useBLE=true;c.bluetooth.useKISS=true;
  if(board==="v3tnc")c.other.disableGPS=true;
  if(mobile)trackerKiss(c);return c;
 }
-function trackerValidate(c,board,confirmed){
- trackerShape(c);trackerRequire(confirmed===true,"Confirm RF/hardware settings / Potwierdź ustawienia RF i sprzętu");
+function trackerValidate(c,board,confirmed,count=c?.beacons?.length){
+ trackerShape(c);trackerRequire([3,4].includes(count)&&c.beacons.length===count,"Profile count does not match target firmware / Liczba profili niezgodna z firmware");trackerRequire(confirmed===true,"Confirm RF/hardware settings / Potwierdź ustawienia RF i sprzętu");
  trackerRequire(["v3gps","v3tnc","other"].includes(board),"Select board");
  const typeCheck=(obj,sample,p)=>{for(const [k,v] of Object.entries(sample))if(trackerOwn(obj,k)){const a=obj[k];trackerRequire(typeof a===typeof v&&(typeof a!=="number"||Number.isFinite(a))&&(typeof a!=="string"||(!/[\x00-\x1f\x7f]/.test(a)&&a.length<=512)),"Invalid field / Nieprawidłowe pole: "+p+"."+k)}};
  for(const k of Object.keys(TRACKER_DEFAULTS))if(k!=="beacons"&&k!=="lora"&&trackerOwn(c,k))typeCheck(c[k],TRACKER_DEFAULTS[k],k);
- for(let i=0;i<3;i++){
-  const b=c.beacons[i];typeCheck(b,TRACKER_DEFAULTS.beacons[i],"beacons."+i);
+ for(let i=0;i<c.beacons.length;i++){
+  const b=c.beacons[i];typeCheck(b,trackerBeaconDefault(i),"beacons."+i);
   trackerRequire(trackerCall(b.callsign),"Invalid callsign (no whitespace) / Błędny znak: beacon "+(i+1));
   trackerRequire(typeof b.symbol==="string"&&/^[!-~]$/.test(b.symbol)&&typeof b.overlay==="string"&&/^[!-~]$/.test(b.overlay),"Invalid symbol/overlay");
   trackerRequire([0,1,2].includes(b.smartBeaconSetting),"Invalid SmartBeacon preset");
@@ -390,7 +393,7 @@ if(typeof module!=="undefined")module.exports={TRACKER_DEFAULTS,trackerParse,tra
    }
    section.append(grid);root.append(section);
   }
-  working.beacons.forEach((b,i)=>group("Beacon "+(i+1)+(i===0?" (startup / startowy)":""),b,TRACKER_DEFAULTS.beacons[i],"beacons."+i,true));
+  working.beacons.forEach((b,i)=>group("Beacon "+(i+1)+(i===0?" (startup / startowy)":""),b,trackerBeaconDefault(i),"beacons."+i,true));
   working.lora.forEach((r,i)=>group("LoRa "+(i+1)+(i===0?" (startup / startowy)":""),r,TRACKER_DEFAULTS.lora[i],"lora."+i,i===0));
   for(const k of Object.keys(TRACKER_DEFAULTS))if(k!=="beacons"&&k!=="lora"){
    // Missing section is only created by explicit fill; do not change an imported backup silently.
@@ -406,15 +409,16 @@ if(typeof module!=="undefined")module.exports={TRACKER_DEFAULTS,trackerParse,tra
  const roleLabels={bike:"Rower / Bicycle (-4)",runner:"Biegacz / Runner (-7)",car:"Samochód / Car (-9)",train:"🚆 Pociąg / Train (-6)"};
  function updateRoles(){const first=el("trackerRole").value;const second=el("trackerRole2"),third=el("trackerRole3");const prev2=second.value,prev3=third.value;const available=Object.keys(trackerRoles).filter(k=>k!==first);second.replaceChildren(...available.map(k=>option(k,roleLabels[k])));second.value=available.includes(prev2)?prev2:available[0];const rest=available.filter(k=>k!==second.value);third.replaceChildren(...rest.map(k=>option(k,roleLabels[k])));third.value=rest.includes(prev3)?prev3:rest[0];}
  el("trackerRole").onchange=updateRoles;el("trackerRole2").onchange=updateRoles;updateRoles();
- el("trackerBuild").onclick=()=>{try{if(!canReplace())return;const c=trackerBuild(el("trackerBase").value,el("trackerRole").value,el("trackerRadio").value,el("trackerBoard").value,el("trackerMobile").checked,randomPassword(),[el("trackerRole2").value,el("trackerRole3").value]);open(c,"new","New tracker configuration / Nowa konfiguracja");el("trackerStatus").textContent="Created locally / Utworzono lokalnie"}catch(e){el("trackerStatus").textContent=e.message}};
+ el("trackerBuild").onclick=()=>{try{if(!canReplace())return;const c=trackerBuild(el("trackerBase").value,el("trackerRole").value,el("trackerRadio").value,el("trackerBoard").value,el("trackerMobile").checked,randomPassword(),[el("trackerRole2").value,el("trackerRole3").value],Number(el("trackerFirmware").value));open(c,"new","New tracker configuration / Nowa konfiguracja");el("trackerStatus").textContent="Created locally / Utworzono lokalnie"}catch(e){el("trackerStatus").textContent=e.message}};
  el("trackerImport").onclick=()=>el("trackerFile").click();
- el("trackerFile").onchange=async()=>{try{const f=el("trackerFile").files[0];if(!f||!canReplace())return;trackerRequire(f.size<=1048576,"Maximum JSON: 1 MiB");open(trackerParse(await f.text()),"import",f.name);el("trackerStatus").textContent="Imported locally / Wczytano lokalnie"}catch(e){el("trackerStatus").textContent=e.message}finally{el("trackerFile").value=""}};
+ el("trackerFile").onchange=async()=>{try{const f=el("trackerFile").files[0];if(!f||!canReplace())return;trackerRequire(f.size<=1048576,"Maximum JSON: 1 MiB");const c=trackerParse(await f.text());el("trackerFirmware").value=String(c.beacons.length);open(c,"import",f.name);el("trackerStatus").textContent="Imported locally / Wczytano lokalnie"}catch(e){el("trackerStatus").textContent=e.message}finally{el("trackerFile").value=""}};
  el("trackerUpgrade").onclick=()=>{trackerFill(working);render();dirty()};
  el("trackerReset").onclick=()=>{working=trackerCopy(baseline);render();dirty()};
  el("trackerKiss").onclick=()=>{try{trackerKiss(working);render();dirty()}catch(e){el("trackerResult").textContent=e.message}};
  el("trackerBoard").onchange=invalidate;
+ el("trackerFirmware").onchange=invalidate;
  el("trackerConfirm").onchange=()=>{ready=false;el("trackerDownload").disabled=true};
- el("trackerReview").onclick=()=>{try{trackerRequire(!el("trackerFields").querySelector("[data-invalid]"),"Correct invalid fields / Popraw błędne pola");trackerValidate(working,el("trackerBoard").value,el("trackerConfirm").checked);ready=true;el("trackerDownload").disabled=false;el("trackerResult").textContent="Validated / Sprawdzono. Restore and Save on matching tracker only."}catch(e){ready=false;el("trackerDownload").disabled=true;el("trackerResult").textContent=e.message}};
+ el("trackerReview").onclick=()=>{try{trackerRequire(!el("trackerFields").querySelector("[data-invalid]"),"Correct invalid fields / Popraw błędne pola");trackerValidate(working,el("trackerBoard").value,el("trackerConfirm").checked,Number(el("trackerFirmware").value));ready=true;el("trackerDownload").disabled=false;el("trackerResult").textContent="Validated / Sprawdzono. Restore and Save on matching tracker only."}catch(e){ready=false;el("trackerDownload").disabled=true;el("trackerResult").textContent=e.message}};
  el("trackerDownload").onclick=()=>{if(!ready)return;const url=URL.createObjectURL(new Blob([JSON.stringify(working,null,2)+"\n"],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=mode==="new"?"TrackerConfigurationBackup.json":"TrackerConfigurationModified.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 })();
 </script></body></html>

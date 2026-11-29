@@ -88,3 +88,6 @@ assert(trackerBuild("SP7UTO","car","local","v3tnc",true,"example-password").othe
 console.log("Tracker generator schema, roles, import, validation tests passed");
 
 const train=trackerBuild("SP7UTO","train","local","v3gps",true,"example-password",["car","bike"]);assert.equal(train.beacons[0].symbol,"=");assert.equal(train.beacons[0].overlay,"/");assert.equal(train.beacons[0].callsign,"SP7UTO-6");assert.equal(train.bluetooth.deviceName,"SP7UTO-6");assert.equal(train.beacons[0].profileLabel,"Train");assert.equal(train.beacons[1].callsign,"SP7UTO-9");assert.equal(train.beacons[2].callsign,"SP7UTO-4");assert.doesNotThrow(()=>trackerValidate(train,"v3gps",true));assert.throws(()=>trackerBuild("SP7UTO","train","local","v3gps",true,"example-password",["train","bike"]));console.log("Train profile and three-slot selection tests passed");
+
+const four=trackerBuild("SP7UTO","bike","local","v3gps",false,"example-password",["runner","car"],4);
+assert.equal(four.beacons.length,4);assert.equal(four.beacons[3].callsign,"SP7UTO-6");assert.equal(four.beacons[3].symbol,"=");assert.doesNotThrow(()=>trackerValidate(four,"v3gps",true,4));assert.throws(()=>trackerValidate(four,"v3gps",true,3));assert.equal(trackerParse(JSON.stringify(four)).beacons.length,4);trackerFill(four);console.log("Four-slot target tests passed");

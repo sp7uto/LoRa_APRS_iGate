@@ -88,3 +88,9 @@ EN: Select iGate or Tracker at the top; edits are retained when switching. Track
 PL: Profil kolejowy wykorzystuje standardowy symbol lokomotywy ` /= ` (tabela `/`, kod `=`), istniejący profil SmartBeacon Car/Fast (2) i proponowany SSID -6. Nie zmienia częstotliwości ani parametrów wybranego profilu RF. Cztery typy w generatorze, trzy pozycje w JSON. EN: Train uses standard locomotive symbol `/=`, existing Car/Fast SmartBeacon (2), suggested SSID -6. No RF preset change. Four preset types, three JSON slots.
 
 [APRS symbol table](https://www.aprspedia.com/doku.php?id=reference%3Aaprs_symbol_tables)
+
+## SP7UTO Tracker — four slots / cztery profile
+
+PL: Wybierz docelowy firmware: CA2RXU (3 profile) lub SP7UTO (4 profile, eksperymentalne). Przy tworzeniu czterech profili ostatni niewybrany typ jest dodawany automatycznie. Import rozpoznaje liczbę profili; walidacja blokuje eksport niezgodny z wybranym firmware. Nie używaj czterech profili w oryginalnym CA2RXU. [Tracker fork](https://github.com/sp7uto/LoRa_APRS_Tracker/tree/feature/tracker-enhancements).
+
+EN: Select CA2RXU (3 slots) or SP7UTO (4 slots, experimental). The remaining fourth preset is appended automatically. Import detects slot count; validation blocks export when the target count differs. Do not use four slots with upstream CA2RXU.
