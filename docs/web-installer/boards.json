@@ -1,0 +1,114 @@
+[
+  {
+    "project": "igate",
+    "target": "heltec_wifi_lora_32_V3",
+    "label": "Heltec WiFi LoRa 32 V3/V3.1",
+    "chip": "esp32s3",
+    "flashMB": 8
+  },
+  {
+    "project": "igate",
+    "target": "heltec_wifi_lora_32_V3_2",
+    "label": "Heltec WiFi LoRa 32 V3.2",
+    "chip": "esp32s3",
+    "flashMB": 8
+  },
+  {
+    "project": "igate",
+    "target": "heltec_wireless_tracker",
+    "label": "Heltec Wireless Tracker",
+    "chip": "esp32s3",
+    "flashMB": 8
+  },
+  {
+    "project": "igate",
+    "target": "heltec_wireless_stick_lite_v3",
+    "label": "Heltec Wireless Stick Lite V3",
+    "chip": "esp32s3",
+    "flashMB": 8
+  },
+  {
+    "project": "igate",
+    "target": "ttgo-lora32-v21",
+    "label": "LILYGO LoRa32 V2.1 433 MHz",
+    "chip": "esp32",
+    "flashMB": 4
+  },
+  {
+    "project": "igate",
+    "target": "ttgo_lora32_t3s3_v1_2",
+    "label": "LILYGO T3-S3 V1.2 4 MB",
+    "chip": "esp32s3",
+    "flashMB": 4
+  },
+  {
+    "project": "igate",
+    "target": "ttgo-t-beam-v1_2",
+    "label": "LILYGO T-Beam V1.2",
+    "chip": "esp32",
+    "flashMB": 4
+  },
+  {
+    "project": "tracker",
+    "target": "heltec_wifi_lora_32_V3_GPS",
+    "label": "Heltec WiFi LoRa 32 V3/V3.1 + GPS",
+    "chip": "esp32s3",
+    "flashMB": 8
+  },
+  {
+    "project": "tracker",
+    "target": "heltec_wifi_lora_32_V3_TNC",
+    "label": "Heltec WiFi LoRa 32 V3/V3.1 TNC (no GPS)",
+    "chip": "esp32s3",
+    "flashMB": 8
+  },
+  {
+    "project": "tracker",
+    "target": "heltec_wifi_lora_32_V3_2_GPS",
+    "label": "Heltec WiFi LoRa 32 V3.2 + GPS",
+    "chip": "esp32s3",
+    "flashMB": 8
+  },
+  {
+    "project": "tracker",
+    "target": "heltec_wifi_lora_32_V3_2_TNC",
+    "label": "Heltec WiFi LoRa 32 V3.2 TNC (no GPS)",
+    "chip": "esp32s3",
+    "flashMB": 8
+  },
+  {
+    "project": "tracker",
+    "target": "heltec_wireless_tracker",
+    "label": "Heltec Wireless Tracker",
+    "chip": "esp32s3",
+    "flashMB": 8
+  },
+  {
+    "project": "tracker",
+    "target": "heltec_wireless_stick_lite_v3_TNC",
+    "label": "Heltec Wireless Stick Lite V3 TNC",
+    "chip": "esp32s3",
+    "flashMB": 8
+  },
+  {
+    "project": "tracker",
+    "target": "ttgo-lora32-v21_GPS",
+    "label": "LILYGO LoRa32 V2.1 + GPS 433 MHz",
+    "chip": "esp32",
+    "flashMB": 4
+  },
+  {
+    "project": "tracker",
+    "target": "ttgo_lora32_t3s3_v1_2_GPS",
+    "label": "LILYGO T3-S3 V1.2 + GPS 4 MB",
+    "chip": "esp32s3",
+    "flashMB": 4
+  },
+  {
+    "project": "tracker",
+    "target": "ttgo-t-beam-v1_2",
+    "label": "LILYGO T-Beam V1.2",
+    "chip": "esp32",
+    "flashMB": 4
+  }
+]

@@ -1,0 +1,125 @@
+name: Shared Web Installer
+on:
+  push:
+    branches: [feature/wifi-network-management]
+    paths:
+      - '.github/workflows/shared-web-installer.yml'
+      - 'docs/web-installer/**'
+      - 'tools/package_web_installer.py'
+      - 'tools/publish_web_installer.py'
+      - 'tests/test_web_installer_layout.py'
+      - 'src/**'
+      - 'include/**'
+      - 'data/**'
+      - 'data_embed/**'
+      - 'variants/**'
+      - 'platformio.ini'
+      - 'common_settings.ini'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: shared-web-installer
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      tracker: ${{ steps.plan.outputs.tracker }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tests/test_web_installer_layout.py
+      - run: node --check docs/web-installer/installer.js
+      - id: plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          tracker=$(git ls-remote https://github.com/sp7uto/LoRa_APRS_Tracker.git refs/heads/feature/tracker-enhancements | cut -f1)
+          [[ "$tracker" =~ ^[0-9a-f]{40}$ ]]
+          echo "tracker=$tracker" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(python3 -c 'import json; print(json.dumps(json.load(open("docs/web-installer/boards.json")),separators=(",",":")))')" >> "$GITHUB_OUTPUT"
+  build:
+    needs: plan
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        board: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: igate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.board.project == 'tracker'
+        with:
+          repository: sp7uto/LoRa_APRS_Tracker
+          ref: ${{ needs.plan.outputs.tracker }}
+          path: tracker
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install platformio==6.1.18 'esptool>=5,<6'
+      - name: Build and package
+        shell: bash
+        env:
+          TARGET: ${{ matrix.board.target }}
+          PROJECT: ${{ matrix.board.project }}
+          BOARD_JSON: ${{ toJSON(matrix.board) }}
+        run: |
+          set -euo pipefail
+          (cd "$PROJECT" && pio run -e "$TARGET" && pio run -e "$TARGET" --target buildfs)
+          sha=$(git -C "$PROJECT" rev-parse HEAD)
+          python3 igate/tools/package_web_installer.py --board "$BOARD_JSON" --source "$PROJECT" --output package --commit "$sha"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-${{ matrix.board.project }}-${{ matrix.board.target }}
+          path: package/
+          if-no-files-found: error
+  publish:
+    needs: [plan,build]
+    if: ${{ always() && needs.plan.result == 'success' && !cancelled() }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: source
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: web-*
+          path: artifacts
+      - run: |
+          mkdir public
+          python3 source/tools/publish_web_installer.py artifacts public source/docs/web-installer/boards.json
+      - name: Publish checked catalog atomically
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir asset-repo
+          cd asset-repo
+          git init -b web-installer-assets
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          url="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          if git ls-remote --exit-code "$url" refs/heads/web-installer-assets >/dev/null; then
+            git fetch --depth=1 "$url" refs/heads/web-installer-assets
+            git checkout -B web-installer-assets FETCH_HEAD
+            git rm -rf --ignore-unmatch .
+          else
+            rc=$?
+            [ "$rc" = 2 ] || exit "$rc"
+          fi
+          cp -a ../public/. .
+          git add .
+          git commit -m "Publish checked experimental firmware $GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git push "$url" HEAD:refs/heads/web-installer-assets
