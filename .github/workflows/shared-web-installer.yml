@@ -2,21 +2,8 @@ name: Shared Web Installer
 on:
   push:
     branches: [feature/wifi-network-management]
-    paths:
-      - '.github/workflows/shared-web-installer.yml'
-      - 'docs/web-installer/**'
-      - 'tools/package_web_installer.py'
-      - 'tools/publish_web_installer.py'
-      - 'tests/test_web_installer_layout.py'
-      - 'tests/test_web_installer_browser.py'
-      - 'src/**'
-      - 'include/**'
-      - 'data/**'
-      - 'data_embed/**'
-      - 'variants/**'
-      - 'platformio.ini'
-      - 'common_settings.ini'
   workflow_dispatch:
+  # Rebuild on every development-branch push, including documentation commits.
 permissions:
   contents: read
 concurrency:
@@ -34,6 +21,7 @@ jobs:
           persist-credentials: false
       - run: python3 tests/test_web_installer_layout.py
       - run: node --check docs/web-installer/installer.js
+      - run: python3 -m py_compile tools/package_web_installer.py tools/publish_web_installer.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
