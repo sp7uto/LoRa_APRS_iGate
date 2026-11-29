@@ -2,6 +2,8 @@
 
 [**Uruchom generator / Launch configuration generator**](https://sp7uto.github.io/LoRa_APRS_iGate/config-generator/) — GitHub Pages.
 
+[Web Installer iGate / Tracker](https://sp7uto.github.io/LoRa_APRS_iGate/web-installer/) — oddzielny programator USB / separate USB installer.
+
 [Standalone HTML / Samodzielny HTML](https://github.com/sp7uto/LoRa_APRS_iGate/blob/feature/wifi-network-management/docs/config-generator/index.html) — use Download raw file and open locally. / Pobierz surowy plik i otwórz lokalnie.
 
 ## Wprowadzenie i wybór urządzenia / Introduction and device selection

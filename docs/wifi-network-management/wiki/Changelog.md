@@ -53,3 +53,5 @@ Generator: in edit mode expand TNC, set exact client IPv4 addresses, opt in to T
 - PL/EN: Reorganized Configuration Generator Wiki by device and workflow, with mobile app integration and acknowledgements at the end; corrected outdated Pages activation and TCP injection notes. / Uporządkowano Wiki generatora według urządzeń i toku konfiguracji, z aplikacją i podziękowaniami na końcu.
 
 - PL/EN: Added explicit CA2RXU Original / SP7UTO Enhanced iGate firmware selection, separate capability registry, upstream JSON schema guard and firmware-specific filenames. / Wybór firmware iGate, odrębne możliwości, kontrola zgodności JSON oraz nazwy plików.
+
+- PL/EN: Shared iGate/Tracker Web Installer with checked build catalog, partition checks and SHA-256. / Wspólny programator USB iGate i Trackera; testy sprzętowe oczekują.

@@ -18,3 +18,5 @@
 ---
 
 [GitHub](https://github.com/sp7uto/LoRa_APRS_iGate) · [CI](https://github.com/sp7uto/LoRa_APRS_iGate/actions)
+
+- [▶ Wspólny Web Installer / Shared Web Installer](https://sp7uto.github.io/LoRa_APRS_iGate/web-installer/)
