@@ -105,3 +105,17 @@ assert.throws(()=>assertIgateTarget(c,"ca2rxu"));assert.throws(()=>validateEdite
 const upstreamEdited=JSON.parse(JSON.stringify(originalIgate));upstreamEdited.future={keep:true};applyProfile(upstreamEdited,"backup","ca2rxu");applyMobileTnc(upstreamEdited,"ca2rxu");assert.equal(igateForkFields(upstreamEdited).length,0);assert(upstreamEdited.future.keep);assert.throws(()=>upgradeWiFi(upstreamEdited,"ca2rxu"));
 const migrated=JSON.parse(JSON.stringify(originalIgate));upgradeWiFi(migrated,"sp7uto");assert.equal(migrated.wifi.AP[0].dhcp,true);assert.equal(migrated.wifi.AP[0].password,originalIgate.wifi.AP[0].password);assert(igateForkFields(migrated).length>0);
 console.log("iGate firmware variant schema and migration tests passed");
+
+// Explicit complete upstream -> fork migration; input is immutable and repeat migration is idempotent.
+{
+ const {migrateIgate,igateDefaults,igateForkFields}=ctx.module.exports;
+ const old=igateDefaults("ca2rxu");old.wifi.AP=[{ssid:"existing",password:"existing-password"}];old.future={keep:true};old.tnc.enableServer=true;old.lora.txActive=true;
+ const snapshot=JSON.stringify(old);const next=migrateIgate(old);
+ assert.equal(JSON.stringify(old),snapshot);
+ assert.equal(next.wifi.AP[0].dhcp,true);assert.equal(next.wifi.AP[0].password,"existing-password");
+ assert.equal(next.wifi.aprsFailover,false);assert.equal(next.tnc.enableServer,true);assert.equal(next.tnc.tcpInjection,false);assert.equal(next.tnc.tcpAllowlist,"");assert.equal(next.tnc.mqttStats,false);assert.equal(next.lora.txActive,true);assert(next.future.keep);
+ assert.equal(JSON.stringify(migrateIgate(next)),JSON.stringify(next));assert.throws(()=>migrateIgate(old,"ca2rxu"));assert.throws(()=>migrateIgate({...old,tnc:[]}));
+ next.tnc.tcpAllowlist="192.168.1.50";next.tnc.tcpInjection=true;next.wifi.AP[0].dhcp=false;assert.equal(JSON.stringify(migrateIgate(next)),JSON.stringify(next));
+ assert(igateForkFields(next).length>0);
+ console.log("Full iGate migration tests passed");
+}
