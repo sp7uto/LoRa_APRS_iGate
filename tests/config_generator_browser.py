@@ -201,6 +201,48 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     assert page.locator('[data-tracker-path="beacons.3.callsign"]').input_value() == "SP7UTO-6"
     page.locator("#deviceType").select_option("igate")
     assert page.locator("#editPanel").is_visible()
+    # Existing fork config must never be exported to upstream.
+    page.locator("#igateFirmware").select_option("ca2rxu")
+    assert page.locator("#upgradeWifi").is_hidden()
+    assert page.locator('[data-path="tnc.tcpInjection"]').count() == 0
+    page.locator("#editConfirmRF").check()
+    page.locator("#reviewEdit").click()
+    assert not page.locator("#downloadEdit").is_enabled()
+    page.locator("#igateFirmware").select_option("sp7uto")
+    assert page.locator('[data-path="tnc.tcpInjection"]').count() == 1
+    # Build fresh original config from an isolated page.
+    upstream_page = browser.new_page(accept_downloads=True)
+    upstream_page.on("pageerror", lambda err: errors.append(str(err)))
+    upstream_page.route("http**/*", block)
+    upstream_page.goto((root / "docs/config-generator/index.html").as_uri())
+    upstream_page.locator("#igateFirmware").select_option("ca2rxu")
+    assert upstream_page.locator("#igateFailoverLabel").is_hidden()
+    assert upstream_page.locator("#igateAllowlistLabel").is_hidden()
+    for key, val in {"callsign":"SP0ABC-10","passcode":"12345","lat":"51.5","lon":"18.7"}.items():
+        upstream_page.locator("#"+key).fill(val)
+    upstream_page.locator('[data-field="ssid"]').fill("Example-AP")
+    upstream_page.locator('[data-field="password"]').fill("example-pass")
+    upstream_page.locator("#preset").select_option("standard")
+    upstream_page.locator("#confirmRadio").check()
+    upstream_page.locator("button[type=submit]").click()
+    assert upstream_page.locator("#download").is_enabled(), upstream_page.locator("#result").inner_text()
+    with upstream_page.expect_download() as d:
+        upstream_page.locator("#download").click()
+    assert "CA2RXU" in d.value.suggested_filename
+    upfile = Path(tmp) / "upstream.json"
+    d.value.save_as(upfile)
+    upstream_config = json.loads(upfile.read_text())
+    assert set(upstream_config["wifi"]["AP"][0]) == {"ssid","password"}
+    assert "aprsFailover" not in upstream_config["wifi"]
+    assert not {"tcpInjection","tcpAllowlist","mqttStats"}.intersection(upstream_config["tnc"])
+    upstream_page.locator("#importFile").set_input_files(str(upfile))
+    upstream_page.locator("#editPanel").wait_for(state="visible")
+    upstream_page.locator("#reviewEdit").click()
+    assert upstream_page.locator("#downloadEdit").is_enabled()
+    upstream_page.locator("#igateFirmware").select_option("sp7uto")
+    upstream_page.locator("#upgradeWifi").click()
+    assert upstream_page.locator('[data-path="wifi.AP.0.dhcp"]').input_value() == "true"
+    upstream_page.close()
     assert not errors, errors
     assert not external, external
     browser.close()
