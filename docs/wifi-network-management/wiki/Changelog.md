@@ -43,3 +43,5 @@ EN: Enable MQTT on a trusted broker and `tnc.mqttStats`. Example base topic `lor
 Generator: in edit mode expand TNC, set exact client IPv4 addresses, opt in to TCP injection if needed, and enable MQTT stats only with configured MQTT. New configuration remains RX-only. The mobile preset resets TCP injection to OFF. Existing standard station TX and digipeater are unaffected. / W edytorze rozwiń TNC, podaj listę IPv4, jawnie zezwól na nadawanie TCP, opcjonalnie włącz MQTT. Nowa konfiguracja pozostaje RX-only; profil mobilny wyłącza nadawanie TCP, nie zmienia TX stacji.
 
 - PL/EN: Added official LoRa APRS App sources and acknowledgements to SQ2CPA, SP2ATJ, project contributors and CA2RXU. / Dodano oficjalne źródła aplikacji i podziękowania.
+
+- PL/EN: Unified iGate / Tracker generator with separate schemas, three beacon and four RF profiles, BLE/KISS and offline import/validation. See [Configuration Generator](Configuration-Generator). Hardware validation pending. / Generator obu urządzeń, profile i walidacja; testy sprzętowe oczekują.

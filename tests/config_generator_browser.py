@@ -123,6 +123,44 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     assert mod["tnc"]["enableServer"] is True and mod["tnc"]["kissProtocol"] is True
     assert mod["tnc"]["aprsBridgeActive"] is False
     assert "keep-this-secret" not in page.locator("#editDiff").inner_text()
+    page.locator("#deviceType").select_option("tracker")
+    assert page.locator("#igateWorkspace").is_hidden()
+    page.locator("#trackerBase").fill("SP7UTO")
+    page.locator("#trackerRole").select_option("bike")
+    page.locator("#trackerBuild").click()
+    page.locator("#trackerReview").click()
+    assert not page.locator("#trackerDownload").is_enabled()
+    page.locator("#trackerConfirm").check()
+    page.locator("#trackerReview").click()
+    assert page.locator("#trackerDownload").is_enabled(), page.locator("#trackerResult").inner_text()
+    with page.expect_download() as d:
+        page.locator("#trackerDownload").click()
+    tracker_path = Path(tmp) / "tracker.json"
+    d.value.save_as(tracker_path)
+    tracker = json.loads(tracker_path.read_text())
+    assert tracker["beacons"][0]["callsign"] == "SP7UTO-4"
+    assert len(tracker["beacons"]) == 3 and len(tracker["lora"]) == 4
+    assert tracker["bluetooth"]["useBLE"] and tracker["bluetooth"]["useKISS"]
+    tracker["unknownFuture"] = {"x": True}
+    tracker["winlink"]["password"] = "private-tracker"
+    tracker_path.write_text(json.dumps(tracker))
+    page.locator("#trackerFile").set_input_files(str(tracker_path))
+    page.wait_for_function("document.getElementById('trackerSource').textContent === 'tracker.json'")
+    page.locator('[data-tracker-path="beacons.0.callsign"]').fill("SP7 UTO-4")
+    page.locator("#trackerConfirm").check()
+    page.locator("#trackerReview").click()
+    assert not page.locator("#trackerDownload").is_enabled()
+    page.locator('[data-tracker-path="beacons.0.callsign"]').fill("SP7UTO-4")
+    page.locator("#trackerConfirm").check()
+    page.locator("#trackerReview").click()
+    assert page.locator("#trackerDownload").is_enabled()
+    with page.expect_download() as d:
+        page.locator("#trackerDownload").click()
+    tr_result = Path(tmp) / "tracker-modified.json"
+    d.value.save_as(tr_result)
+    assert json.loads(tr_result.read_text()) == tracker
+    page.locator("#deviceType").select_option("igate")
+    assert page.locator("#editPanel").is_visible()
     assert not errors, errors
     assert not external, external
     browser.close()

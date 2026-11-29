@@ -68,3 +68,21 @@ const inject=JSON.parse(JSON.stringify(changed));inject.tnc.tcpInjection=true;
 assert.throws(()=>validateEdited(changed,inject,true,true));inject.tnc.tcpAllowlist="192.168.1.50";assert.doesNotThrow(()=>validateEdited(changed,inject,true,true));
 inject.tnc.mqttStats=true;assert.throws(()=>validateEdited(changed,inject,true,true));inject.mqtt.active=true;inject.mqtt.topic="lora";assert.doesNotThrow(()=>validateEdited(changed,inject,true,true));
 console.log("TNC policy configuration tests passed");
+
+const tc={module:{exports:{}},TextEncoder};vm.runInNewContext(html.match(/<script id="trackerLogic">([\s\S]*?)<\/script>/)[1],tc);
+const {trackerBuild,trackerParse,trackerFill,trackerValidate,trackerKiss}=tc.module.exports;
+for(const [role,ssid,setting] of [["bike",4,1],["runner",7,0],["car",9,2]]){
+ const t=trackerBuild("sp7uto",role,"local","v3gps",true,"example-password");
+ assert.equal(t.beacons.length,3);assert.equal(t.lora.length,4);assert.equal(t.beacons[0].callsign,"SP7UTO-"+ssid);assert.equal(t.beacons[0].smartBeaconSetting,setting);
+ assert(t.lora.every(x=>x.frequency===434855000&&x.spreadingFactor===9&&x.codingRate4===7));assert(t.bluetooth.active&&t.bluetooth.useKISS&&t.bluetooth.useBLE&&!t.bluetooth.sendNMEA);
+ assert.doesNotThrow(()=>trackerValidate(t,"v3gps",true));assert.throws(()=>trackerValidate(t,"v3gps",false));
+ assert.throws(()=>parseBackup(JSON.stringify(t)));
+}
+const t=trackerBuild("SP7UTO","bike","local","v3gps",false,"example-password");
+assert.throws(()=>trackerParse(JSON.stringify(c)));assert.throws(()=>trackerBuild("SP7 UTO","bike","local","v3gps",true,"example-password"));
+const old=JSON.parse(JSON.stringify(t));delete old.bluetooth.sendNMEA;old.unknown={future:true};old.winlink.password="private";const importedTracker=trackerParse(JSON.stringify(old));assert.equal(JSON.stringify(importedTracker),JSON.stringify(old));trackerFill(importedTracker);assert.equal(importedTracker.bluetooth.sendNMEA,false);assert.equal(importedTracker.winlink.password,"private");assert(importedTracker.unknown.future);
+trackerKiss(importedTracker);assert.equal(importedTracker.bluetooth.active,true);
+importedTracker.beacons[1].callsign="SP7 UTO-7";assert.throws(()=>trackerValidate(importedTracker,"v3gps",true));importedTracker.beacons[1].callsign="SP7UTO-7";importedTracker.lora[3].frequency=915000000;assert.throws(()=>trackerValidate(importedTracker,"v3gps",true));assert.doesNotThrow(()=>trackerValidate(importedTracker,"other",true));
+assert.throws(()=>trackerParse(JSON.stringify({...t,beacons:t.beacons.slice(0,1)})));
+assert(trackerBuild("SP7UTO","car","local","v3tnc",true,"example-password").other.disableGPS);
+console.log("Tracker generator schema, roles, import, validation tests passed");
