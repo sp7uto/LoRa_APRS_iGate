@@ -57,9 +57,9 @@ EN: One USB installer for both SP7UTO forks, hosted on existing iGate GitHub Pag
 
 - [iGate fork](https://github.com/sp7uto/LoRa_APRS_iGate/tree/feature/wifi-network-management) · [iGate Wiki](https://github.com/sp7uto/LoRa_APRS_iGate/wiki)
 - [Tracker fork](https://github.com/sp7uto/LoRa_APRS_Tracker/tree/feature/tracker-enhancements) · [Tracker Wiki](https://github.com/sp7uto/LoRa_APRS_Tracker/wiki)
-- [Central build workflow](https://github.com/sp7uto/LoRa_APRS_iGate/actions/workflows/shared-web-installer.yml)
+- [Central build workflow](https://github.com/sp7uto/LoRa_APRS_Tracker/actions/workflows/shared-web-installer.yml)
 - [ESP Web Tools](https://esphome.github.io/esp-web-tools/) — thanks to ESPHome/Open Home Foundation and Ricardo Guzmán CA2RXU.
 
-PL: Aktualny status obrazu i commit źródłowy są wyświetlane w programatorze. Katalog jest publikowany atomowo w osobnej gałęzi web-installer-assets; jeśli wszystkie nowe kompilacje zawiodą, poprzedni katalog pozostaje dostępny i oznaczony swoim numerem uruchomienia. Zmiany Trackera są pobierane przy następnym uruchomieniu centralnego workflow (także ręcznie z gałęzi rozwojowej). Test sprzętowy i weryfikacja publikacji nadal wymagane.
+PL: Aktualny status obrazu i commit źródłowy są wyświetlane w programatorze. Katalog jest publikowany atomowo w repozytorium Tracker, w osobnej gałęzi web-installer-assets; jeśli wszystkie nowe kompilacje zawiodą, poprzedni katalog pozostaje dostępny i oznaczony swoim numerem uruchomienia. Zmiany Trackera są pobierane przy następnym uruchomieniu centralnego workflow (także ręcznie z gałęzi rozwojowej). Test sprzętowy i weryfikacja publikacji nadal wymagane.
 
-EN: Check each image status and source commit in the installer. The catalog is published atomically on a dedicated asset branch; if all new builds fail, the previous catalog remains identifiable by its run number. Tracker changes are included on the next central workflow run (including manual execution on the development branch). Physical testing and deployment verification remain pending.
+EN: Check each image status and source commit in the installer. The catalog is published atomically on the Tracker repository's dedicated asset branch; if all new builds fail, the previous catalog remains identifiable by its run number. Tracker changes are included on the next central workflow run (including manual execution on the development branch). Physical testing and deployment verification remain pending.

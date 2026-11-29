@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id),RAW="https://raw.githubusercontent.com/sp7uto/LoRa_APRS_iGate/web-installer-assets/";
+const $=id=>document.getElementById(id),RAW="https://raw.githubusercontent.com/sp7uto/LoRa_APRS_Tracker/web-installer-assets/";
 const repos={igate:"LoRa_APRS_iGate",tracker:"LoRa_APRS_Tracker"},checks=["confirmBoard","confirmBackup","confirmExp"];
 let boards=[],catalog=[],run="",lang="pl",epoch=0,urls=[],busy=false;
 const msg=(pl,en)=>lang==="pl"?pl:en;
@@ -23,6 +23,6 @@ $("verify").onclick=async()=>{const e=selected();if(!e||$("verify").disabled)ret
  }catch(err){if(token===epoch)$("verifyStatus").textContent=err.message}finally{if(token===epoch){busy=false;refresh()}}};
 async function load(){try{
  const b=await fetch("boards.json",{cache:"no-store"});if(!b.ok)throw Error("Board list HTTP "+b.status);boards=await b.json();project();
- const r=await fetch(RAW+"index.json",{cache:"no-store",credentials:"omit"});if(!r.ok)throw Error("Catalog HTTP "+r.status);const d=await r.json();if(d.schema!==1||d.channel!=="experimental"||!/^\d+-\d+$/.test(d.run)||!Array.isArray(d.entries))throw Error("Invalid catalog");run=d.run;catalog=d.entries.filter(safe);if(!catalog.length)throw Error("No checked images");$("catalogStatus").textContent=catalog.length+" / "+boards.length+" build/layout checked; hardware validation pending";$("runLink").href="https://github.com/sp7uto/LoRa_APRS_iGate/actions/runs/"+run.split("-")[0];$("runLink").hidden=false;project();
- }catch(e){catalog=[];$("catalogStatus").textContent=msg("Brak katalogu. Instalacja zablokowana. ","No catalog. Installation disabled. ")+e.message;project()}}
+ const r=await fetch(RAW+"index.json",{cache:"no-store",credentials:"omit"});if(!r.ok)throw Error("Catalog HTTP "+r.status);const d=await r.json();if(d.schema!==1||d.channel!=="experimental"||!/^\d+-\d+$/.test(d.run)||!Array.isArray(d.entries))throw Error("Invalid catalog");run=d.run;catalog=d.entries.filter(safe);if(!catalog.length)throw Error("No checked images");$("catalogStatus").textContent=catalog.length+" / "+boards.length+" build/layout checked; hardware validation pending";$("runLink").href="https://github.com/sp7uto/LoRa_APRS_Tracker/actions/runs/"+run.split("-")[0];$("runLink").hidden=false;project();
+ }catch(e){catalog=[];$("catalogStatus").textContent=msg("Brak katalogu Trackera. Instalacja zablokowana. ","Tracker catalog unavailable. Installation disabled. ")+e.message;$("runLink").href="https://github.com/sp7uto/LoRa_APRS_Tracker/actions";$("runLink").hidden=false;project()}}
 load();

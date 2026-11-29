@@ -5,7 +5,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]/"docs/web-installer"
-raw="https://raw.githubusercontent.com/sp7uto/LoRa_APRS_iGate/web-installer-assets/"
+raw="https://raw.githubusercontent.com/sp7uto/LoRa_APRS_Tracker/web-installer-assets/"
 boards=json.loads((root/"boards.json").read_text())
 b=boards[0]
 image=b"\xe9"+b"\xff"*8191
