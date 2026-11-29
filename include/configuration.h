@@ -22,6 +22,7 @@
 #include <Arduino.h>
 #include <vector>
 #include <FS.h>
+#include "rf_profiles.h"
 
 
 class WiFi_AP {
@@ -208,6 +209,8 @@ public:
     APRS_IS                 aprs_is;
     DIGI                    digi;
     LoraModule              loramodule;
+    RFProfile               rfProfiles[4] = {};
+    int                     rfSelected = 4;
     Display                 display;
     BATTERY                 battery;
     WXSENSOR                wxsensor;

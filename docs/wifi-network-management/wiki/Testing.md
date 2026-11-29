@@ -29,3 +29,5 @@ EN: Save JSON and the official firmware before testing. Use a separate test unit
 - PL/EN: [TNC monitoring](Configuration#tnc-monitoring--monitoring-tnc) — ESP32 session monitoring, link recovery and optional MQTT. Hardware validation pending.
 
 - PL/EN: Unified iGate / Tracker generator with separate schemas, three beacon and four RF profiles, BLE/KISS and offline import/validation. See [Configuration Generator](Configuration-Generator). Hardware validation pending. / Generator obu urządzeń, profile i walidacja; testy sprzętowe oczekują.
+
+RF profile regression: `tests/rf_profiles.cpp` covers migration, parameter validation, selection and global RX/TX/CAD preservation. Physical: backup, verify CUSTOM after upgrade, switch to PL, reboot, check RX/TX flags and RF, restore. Hardware tests pending.

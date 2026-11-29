@@ -26,6 +26,10 @@ jobs:
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror -Iinclude tests/tnc_access_policy.cpp -o /tmp/tnc-access-test
           /tmp/tnc-access-test
+      - name: RF profile host tests
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Iinclude tests/rf_profiles.cpp -o /tmp/rf-profiles
+          /tmp/rf-profiles
       - name: JavaScript syntax
         run: node --check data_embed/script.js
   build:

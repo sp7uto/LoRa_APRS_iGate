@@ -182,6 +182,7 @@ function loadSettings(settings) {
     LoRaTxSignalBandwidth.disabled  = !LoRaTxCheckbox.checked;
     LoRaPower.disabled              = !LoRaTxCheckbox.checked;
     LoRaCadActive.disabled          = !LoRaTxCheckbox.checked;
+    rfInit(settings);
 
     // Display
     document.getElementById("display.alwaysOn").checked                 = settings.display.alwaysOn;
@@ -434,6 +435,74 @@ TelemetryCheckbox.addEventListener("change", function () {
     TelemetryTempCorrection.disabled    = !this.checked;
 });
 
+
+// SP7UTO: the existing RF inputs edit one slot at a time; global RX/TX switches are independent.
+const rfProfileKeys=["rxFreq","rxSpreadingFactor","rxCodingRate4","rxSignalBandwidth","txFreq","txSpreadingFactor","txCodingRate4","txSignalBandwidth","power"];
+let rfBank=null,rfSlot=4,rfOriginal=null;
+function rfSnapshot(label) {
+    const p={label};
+    for(const k of rfProfileKeys) {
+        const raw=document.getElementById("lora."+k).value;
+        p[k]=/^[0-9]+$/.test(raw)?Number(raw):null;
+    }
+    return p;
+}
+function rfPreset(label,f,s,c) {
+    return {label,rxFreq:f,txFreq:f,rxSpreadingFactor:s,txSpreadingFactor:s,rxCodingRate4:c,txCodingRate4:c,rxSignalBandwidth:125000,txSignalBandwidth:125000,power:10};
+}
+function rfValid(p) {
+    return p && typeof p.label==="string" && /^[A-Za-z0-9_-]{1,16}$/.test(p.label) && rfProfileKeys.every(k=>Number.isInteger(p[k])) &&
+        ["rx","tx"].every(k=>p[k+"Freq"]>=137000000&&p[k+"Freq"]<=1020000000&&p[k+"SpreadingFactor"]>=5&&p[k+"SpreadingFactor"]<=12&&p[k+"CodingRate4"]>=5&&p[k+"CodingRate4"]<=8&&[62500,125000,250000,500000].includes(p[k+"SignalBandwidth"]))&&p.power>=2&&p.power<=30;
+}
+function rfRefreshOptions() {
+    const sel=document.getElementById("rfProfileSelect");
+    sel.replaceChildren();
+    rfBank.forEach((p,i)=>sel.add(new Option((i+1)+" - "+p.label+" · RX "+p.rxFreq+" Hz",String(i+1))));
+    sel.value=String(rfSlot);
+}
+function rfLoadSlot() {
+    const p=rfBank[rfSlot-1];
+    for(const k of rfProfileKeys) {
+        const el=document.getElementById("lora."+k);
+        if(el.tagName==="SELECT"&&![...el.options].some(o=>o.value===String(p[k])))el.add(new Option(String(p[k]),String(p[k])));
+        el.value=String(p[k]);el.disabled=false;
+    }
+    document.getElementById("rfProfileLabel").value=p.label;
+    rfRefreshOptions();
+}
+function rfInit(settings) {
+    rfOriginal=rfSnapshot("CUSTOM");
+    const bank=settings.rfProfiles;
+    if(bank&&Number.isInteger(bank.selected)&&bank.selected>=1&&bank.selected<=4&&Array.isArray(bank.profiles)&&bank.profiles.length===4&&bank.profiles.every(rfValid)&&rfProfileKeys.every(k=>bank.profiles[bank.selected-1][k]===rfOriginal[k])) {
+        rfBank=JSON.parse(JSON.stringify(bank.profiles));rfSlot=bank.selected;
+    } else {
+        rfBank=[rfPreset("EU",433775000,12,5),rfPreset("PL",434855000,9,7),rfPreset("UK",439912500,12,5),rfOriginal];rfSlot=4;
+    }
+    document.getElementById("rfProfilePanel").hidden=false;
+    rfLoadSlot();
+}
+document.getElementById("rfProfileSelect").addEventListener("change",function(){
+    if(!rfBank)return;
+    const next=Number(this.value),p=rfSnapshot(document.getElementById("rfProfileLabel").value);
+    if(!rfValid(p)){alert("Correct RF parameters and label in the current slot before switching.");this.value=String(rfSlot);return;}
+    rfBank[rfSlot-1]=p;rfSlot=next;rfLoadSlot();
+});
+function rfPrepareSubmit() {
+    if(!rfBank)return false;
+    const p=rfSnapshot(document.getElementById("rfProfileLabel").value);
+    if(!rfValid(p)){alert("Invalid selected RF profile.");return false;}
+    rfBank[rfSlot-1]=p;
+    if(!rfBank.every(rfValid)){alert("Invalid RF profile bank.");return false;}
+    const changed=rfProfileKeys.some(k=>p[k]!==rfOriginal[k]);
+    if(changed&&!confirm("Apply RX "+p.rxFreq+" Hz / TX "+p.txFreq+" Hz after restart? Check board band, power and authorization. RX/TX enable remains unchanged by profile selection."))return false;
+    const hidden=document.getElementById("rfProfilePayload");
+    hidden.value=JSON.stringify({selected:rfSlot,profiles:rfBank});hidden.disabled=false;
+    let confirmed=document.getElementById("rfProfilesConfirmed");
+    if(!confirmed){confirmed=document.createElement("input");confirmed.type="hidden";confirmed.name="rfProfilesConfirmed";confirmed.id="rfProfilesConfirmed";hidden.after(confirmed);}
+    confirmed.disabled=!changed;confirmed.value="1";
+    return true;
+}
+
 // LoRa Rx Switch
 const LoRaRxCheckbox                = document.querySelector('input[name="lora.rxActive"]');
 const LoRaRxFreq                    = document.querySelector('[name="lora.rxFreq"]');
@@ -441,10 +510,10 @@ const LoRaRxSpreadingFactor         = document.querySelector('[name="lora.rxSpre
 const LoRaRxCodingRate              = document.querySelector('[name="lora.rxCodingRate4"]');
 const LoRaRxSignalBandwidth         = document.querySelector('[name="lora.rxSignalBandwidth"]');
 LoRaRxCheckbox.addEventListener("change", function () {
-    LoRaRxFreq.disabled             = !this.checked;
-    LoRaRxSpreadingFactor.disabled  = !this.checked;
-    LoRaRxCodingRate.disabled       = !this.checked;
-    LoRaRxSignalBandwidth.disabled  = !this.checked;
+    LoRaRxFreq.disabled             = !rfBank && !this.checked;
+    LoRaRxSpreadingFactor.disabled  = !rfBank && !this.checked;
+    LoRaRxCodingRate.disabled       = !rfBank && !this.checked;
+    LoRaRxSignalBandwidth.disabled  = !rfBank && !this.checked;
 });
 
 // LoRa Tx Switch
@@ -456,11 +525,11 @@ const LoRaTxSignalBandwidth         = document.querySelector('[name="lora.txSign
 const LoRaPower                     = document.querySelector('[name="lora.power"]');
 const LoRaCadActive                 = document.querySelector('[name="lora.cadActive"]');
 LoRaTxCheckbox.addEventListener("change", function () {
-    LoRaTxFreq.disabled             = !this.checked;
-    LoRaTxSpreadingFactor.disabled  = !this.checked;
-    LoRaTxCodingRate.disabled       = !this.checked;
-    LoRaTxSignalBandwidth.disabled  = !this.checked;
-    LoRaPower.disabled              = !this.checked;
+    LoRaTxFreq.disabled             = !rfBank && !this.checked;
+    LoRaTxSpreadingFactor.disabled  = !rfBank && !this.checked;
+    LoRaTxCodingRate.disabled       = !rfBank && !this.checked;
+    LoRaTxSignalBandwidth.disabled  = !rfBank && !this.checked;
+    LoRaPower.disabled              = !rfBank && !this.checked;
     LoRaCadActive.disabled          = !this.checked;
 });
 
@@ -654,6 +723,7 @@ form.addEventListener("submit", async (event) => {
             return;
         }
     }
+    if (!rfPrepareSubmit()) return;
     try {
         // The successful save replies with a redirect and reboots the board.
         const response = await fetch(form.action, {

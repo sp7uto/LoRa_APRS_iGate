@@ -55,3 +55,5 @@ Generator: in edit mode expand TNC, set exact client IPv4 addresses, opt in to T
 - PL/EN: Added explicit CA2RXU Original / SP7UTO Enhanced iGate firmware selection, separate capability registry, upstream JSON schema guard and firmware-specific filenames. / Wybór firmware iGate, odrębne możliwości, kontrola zgodności JSON oraz nazwy plików.
 
 - PL/EN: Shared iGate/Tracker Web Installer with checked build catalog, partition checks and SHA-256. / Wspólny programator USB iGate i Trackera; testy sprzętowe oczekują.
+
+- Four named RX/TX RF profiles and default selection; legacy migration preserves current settings in CUSTOM. / Cztery profile radiowe, domyślny CUSTOM po migracji. Hardware validation pending.

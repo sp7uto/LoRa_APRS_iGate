@@ -208,3 +208,9 @@ PL: Odnośniki prowadzą do niezależnego projektu aplikacji, nie do jej kodu ź
 
 - [Oryginalny iGate / Original iGate – CA2RXU](https://github.com/richonguzman/LoRa_APRS_iGate)
 - [Oryginalny Tracker / Original Tracker – CA2RXU](https://github.com/richonguzman/LoRa_APRS_Tracker)
+
+## Profile radiowe / RF profiles (SP7UTO)
+
+PL: WebUI → LoRa → Default LoRa profile. Cztery edytowalne sloty EU (433775000/SF12/CR5), PL (434855000/SF9/CR7), UK (439912500/SF12/CR5) i CUSTOM. Presety 125 kHz, 10 dBm, osobne RX/TX; sprawdź pasmo i sprzęt. Przy migracji CUSTOM przejmuje dokładnie dotychczasowe parametry i pozostaje aktywny. Wybierz slot, edytuj nazwę (1–16 ASCII: litery/cyfry/-/_) oraz RX/TX, następnie pozostaw wybrany profil startowy i Save. Zmiana parametrów wymaga potwierdzenia i restartu. RX/TX enable i CAD pozostają globalne. Klucz `rfProfiles` zawiera selected (1–4) i profiles (4 obiekty); legacy `lora` jest aktywnym odzwierciedleniem wybranego slotu. Niespójny bank nie przestroi iGate automatycznie: bieżący lora trafia do CUSTOM. Nie jest to wielokanałowy odbiornik. Nie zmieniaj działającej bramki bez kopii i testu sprzętu.
+
+EN: WebUI → LoRa → Default LoRa profile. Four editable EU, PL, UK and CUSTOM slots, separate RX/TX, 125 kHz and 10 dBm presets. Legacy migration captures the exact active parameters in CUSTOM and keeps it selected. Select/edit the label (1–16 ASCII letters/digits/-/_), RX/TX, then leave the desired boot slot selected and Save. RF parameter changes require confirmation and reboot. RX/TX enable and CAD remain global. `rfProfiles.selected` (1–4) and four `profiles` mirror the active legacy `lora` parameters; inconsistent banks fall back to existing settings in CUSTOM rather than retuning. One active channel only; verify hardware band and rollback before use.

@@ -29,6 +29,7 @@
 #define IGATE_RESTART() ESP.restart()
 #endif
 #include "configuration.h"
+#include "rf_profiles_json.h"
 #include "board_pinout.h"
 #include "display.h"
 
@@ -147,6 +148,14 @@ bool Configuration::writeFile() {
 
         data["lora"]["rxSpreadingFactor"]           = rxSpreadingFactor;
         data["lora"]["txSpreadingFactor"]           = txSpreadingFactor;
+        // Legacy lora stays the canonical active RF configuration. Keep the selected bank slot in sync.
+        if (rfSelected<1 || rfSelected>4 || !rfLabelValid(rfProfiles[rfSelected-1].label)) {
+            rfMigrate(loramodule,rfProfiles); rfSelected=4;
+        }
+        rfProfiles[rfSelected-1]=rfCapture(loramodule,rfProfiles[rfSelected-1].label);
+        rfProfiles[rfSelected-1].rxSpreadingFactor=rxSpreadingFactor;
+        rfProfiles[rfSelected-1].txSpreadingFactor=txSpreadingFactor;
+        rfWriteBank(data,rfProfiles,rfSelected);
 
         data["display"]["alwaysOn"]                 = display.alwaysOn;
         data["display"]["timeout"]                  = display.timeout;
@@ -362,6 +371,12 @@ bool Configuration::readFile() {
         loramodule.txSignalBandwidth    = data["lora"]["txSignalBandwidth"] | 125000;
         loramodule.power                = data["lora"]["power"] | 20;
         loramodule.cadActive            = data["lora"]["cadActive"] | true;
+        // A legacy or inconsistent bank must never retune a working iGate on import.
+        if (!rfReadBank(data["rfProfiles"],rfProfiles,rfSelected) ||
+            !rfSameParameters(rfCapture(loramodule,"CUSTOM"),rfProfiles[rfSelected-1])) {
+            rfMigrate(loramodule,rfProfiles); rfSelected=4;
+            Serial.println("RF profiles initialized from existing radio settings (CUSTOM)");
+        }
 
         if (data["display"]["alwaysOn"].isNull() ||
             data["display"]["timeout"].isNull() ||
@@ -573,6 +588,7 @@ void Configuration::setDefaultValues() {
     loramodule.txSignalBandwidth    = 125000;
     loramodule.power                = 20;
     loramodule.cadActive            = true;
+    rfMigrate(loramodule,rfProfiles); rfSelected=4;
 
     display.alwaysOn                = true;
     display.timeout                 = 4;

@@ -1404,7 +1404,15 @@ body{background:var(--msh-bg);color:var(--msh-text);font-family:"Inter",system-u
                                 >
                             </div>
                             <div class="col-lg-9 col-sm-12">
-                                <div class="row">
+                                <div class="mb-3" id="rfProfilePanel" hidden>
+    <label for="rfProfileSelect" class="form-label">Default LoRa profile (applied after Save / reboot)</label>
+    <select id="rfProfileSelect" class="form-select"></select>
+    <label for="rfProfileLabel" class="form-label mt-2">Profile label</label>
+    <input id="rfProfileLabel" class="form-control" maxlength="16" pattern="[A-Za-z0-9_-]{1,16}">
+    <small>Edit the selected slot using the RX/TX parameters below. Select another slot to edit it; the final selected slot becomes active after Save. RX/TX enable and CAD remain global. Check the hardware band and authorization before switching.</small>
+    <input type="hidden" id="rfProfilePayload" name="rfProfiles" disabled>
+</div>
+<div class="row">
                                     <div class="col-6">
                                         <div class="form-check form-switch">
                                             <input
