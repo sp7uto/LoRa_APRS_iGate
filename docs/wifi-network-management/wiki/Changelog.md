@@ -47,3 +47,5 @@ Generator: in edit mode expand TNC, set exact client IPv4 addresses, opt in to T
 - PL/EN: Unified iGate / Tracker generator with separate schemas, three beacon and four RF profiles, BLE/KISS and offline import/validation. See [Configuration Generator](Configuration-Generator). Hardware validation pending. / Generator obu urządzeń, profile i walidacja; testy sprzętowe oczekują.
 
 - PL/EN: Added Train / Pociąg preset (-6 suggested, `/=` locomotive, SmartBeacon Fast), with explicit selection of three distinct beacon slots from four presets. / Dodano profil pociągu i wybór trzech profili spośród czterech.
+
+- PL/EN: Explicit CA2RXU/SP7UTO firmware capability registry, visible fourth slot, safe 3→4 migration, mismatch guard and distinct fork filenames. / Rozdzielone warianty firmware, widoczny czwarty profil, migracja 3→4 bez utraty danych.

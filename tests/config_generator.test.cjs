@@ -91,3 +91,8 @@ const train=trackerBuild("SP7UTO","train","local","v3gps",true,"example-password
 
 const four=trackerBuild("SP7UTO","bike","local","v3gps",false,"example-password",["runner","car"],4);
 assert.equal(four.beacons.length,4);assert.equal(four.beacons[3].callsign,"SP7UTO-6");assert.equal(four.beacons[3].symbol,"=");assert.doesNotThrow(()=>trackerValidate(four,"v3gps",true,4));assert.throws(()=>trackerValidate(four,"v3gps",true,3));assert.equal(trackerParse(JSON.stringify(four)).beacons.length,4);trackerFill(four);console.log("Four-slot target tests passed");
+
+const {trackerFirmware,trackerAppendProfile}=tc.module.exports;
+assert.equal(trackerFirmware(3).id,"ca2rxu");assert.equal(trackerFirmware(4).id,"sp7uto");assert.throws(()=>trackerFirmware(5));
+const migrating=trackerBuild("SP7UTO","bike","local","v3gps",true,"example-password");migrating.unknown={future:42};migrating.winlink.password="keep";const before=JSON.stringify(migrating);trackerAppendProfile(migrating,"train");assert.equal(migrating.beacons.length,4);assert.equal(migrating.beacons[3].callsign,"SP7UTO-6");assert.equal(migrating.beacons[3].symbol,"=");const check=JSON.parse(JSON.stringify(migrating));check.beacons.pop();assert.equal(JSON.stringify(check),before);assert.throws(()=>trackerValidate(migrating,"v3gps",true,3));assert.doesNotThrow(()=>trackerValidate(migrating,"v3gps",true,4));assert.throws(()=>trackerAppendProfile(migrating,"car"));const dup=trackerBuild("SP7UTO","bike","local","v3gps",false,"example-password");assert.throws(()=>trackerAppendProfile(dup,"bike"));assert.equal(dup.beacons.length,3);
+console.log("Firmware capability and explicit migration tests passed");

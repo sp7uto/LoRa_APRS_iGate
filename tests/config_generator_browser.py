@@ -171,6 +171,34 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     page.locator("#trackerConfirm").check()
     page.locator("#trackerReview").click()
     assert page.locator("#trackerDownload").is_enabled()
+    page.locator("#trackerFile").set_input_files(str(tracker_path))
+    page.wait_for_function("document.getElementById('trackerSource').textContent === 'tracker.json'")
+    page.locator("#trackerFirmware").select_option("4")
+    assert page.locator("#trackerRole4Label").is_visible()
+    assert page.locator("#trackerMigration").is_visible()
+    page.locator("#trackerConfirm").check()
+    page.locator("#trackerReview").click()
+    assert not page.locator("#trackerDownload").is_enabled()
+    page.locator("#trackerAppendRole").select_option("train")
+    page.locator("#trackerAppend").click()
+    assert page.locator('[data-tracker-path="beacons.3.callsign"]').input_value() == "SP7UTO-6"
+    page.locator("#trackerConfirm").check()
+    page.locator("#trackerReview").click()
+    assert page.locator("#trackerDownload").is_enabled()
+    with page.expect_download() as d:
+        page.locator("#trackerDownload").click()
+    assert "SP7UTO" in d.value.suggested_filename
+    four_path = Path(tmp) / "four.json"
+    d.value.save_as(four_path)
+    four = json.loads(four_path.read_text())
+    assert four["beacons"][:3] == tracker["beacons"]
+    assert four["unknownFuture"] == tracker["unknownFuture"]
+    assert four["winlink"] == tracker["winlink"]
+    page.locator("#trackerFirmware").select_option("3")
+    page.locator("#trackerConfirm").check()
+    page.locator("#trackerReview").click()
+    assert not page.locator("#trackerDownload").is_enabled()
+    assert page.locator('[data-tracker-path="beacons.3.callsign"]').input_value() == "SP7UTO-6"
     page.locator("#deviceType").select_option("igate")
     assert page.locator("#editPanel").is_visible()
     assert not errors, errors
