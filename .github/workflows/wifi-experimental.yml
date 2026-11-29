@@ -21,7 +21,6 @@ jobs:
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror -Iinclude tests/callsign_input_validation.cpp -o /tmp/callsign-input-test
           /tmp/callsign-input-test
-          node tests/config_generator.test.cjs
           node tests/callsign_web.test.cjs
       - name: TNC access policy tests
         run: |
