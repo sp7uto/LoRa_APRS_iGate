@@ -6,6 +6,7 @@
 #include <Arduino.h>
 #include <vector>
 #include "configuration.h"
+#include "rf_profile_form.h"
 #include "callsign_input_validation.h"
 #include "tnc_access_policy.h"
 #include "lora_utils.h"
@@ -91,6 +92,18 @@ bool applyConfigForm(const String &contentType, const String &body, String &vali
     auto getParamFloatSafe  = [&](const String &name, float def = 0.0f) -> float { return fHas(name) ? fGet(name).toFloat() : def; };
     auto getParamDoubleSafe = [&](const String &name, double def = 0.0) -> double { return fHas(name) ? (double)fGet(name).toDouble() : def; };
 
+        RFProfile submittedRF[4] = {};
+        int submittedSlot = Config.rfSelected;
+        const bool hasRFProfiles = fHas("rfProfiles");
+        if (hasRFProfiles) {
+            const char* error = readRFProfileForm(getParamStringSafe("rfProfiles"),
+                fHas("rfProfilesConfirmed"), rfCapture(Config.loramodule, "CUSTOM"),
+                submittedRF, submittedSlot);
+            if (error) {
+                validationError = error;
+                return false;
+            }
+        }
         // Validate before changing any live configuration (including Wi-Fi).
         const String newCallsign = getParamStringSafe("callsign", Config.callsign);
         const String newTactical = getParamStringSafe("tacticalCallsign", Config.tacticalCallsign);
@@ -184,7 +197,14 @@ bool applyConfigForm(const String &contentType, const String &body, String &vali
         Config.loramodule.txCodingRate4     = getParamIntSafe("lora.txCodingRate4", Config.loramodule.txCodingRate4);
         Config.loramodule.txSignalBandwidth = getParamIntSafe("lora.txSignalBandwidth", Config.loramodule.txSignalBandwidth);
         Config.loramodule.power             = LoRa_Utils::validPower(getParamIntSafe("lora.power", Config.loramodule.power));  // saved as the power the radio chip really uses
-        Config.loramodule.cadActive         = fHas("lora.cadActive");
+        if (!hasRFProfiles || Config.loramodule.txActive) {
+            Config.loramodule.cadActive = fHas("lora.cadActive");
+        }
+        if (hasRFProfiles) {
+            for (int i = 0; i < 4; ++i) Config.rfProfiles[i] = submittedRF[i];
+            Config.rfSelected = submittedSlot;
+            rfApply(Config.loramodule, submittedRF[submittedSlot - 1]);
+        }
 
         Config.display.alwaysOn             = fHas("display.alwaysOn");
         if (!Config.display.alwaysOn) {
