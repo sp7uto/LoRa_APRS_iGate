@@ -47,9 +47,14 @@ template<class Lora> void rfApply(Lora& l,const RFProfile& p) {
     l.power=p.power;
 }
 template<class Lora> void rfMigrate(const Lora& l,RFProfile (&p)[4]) {
-    p[0]={"EU",433775000,12,5,125000,433775000,12,5,125000,10};
-    p[1]={"PL",434855000,9,7,125000,434855000,9,7,125000,10};
-    p[2]={"UK",439912500,12,5,125000,439912500,12,5,125000,10};
+    static const RFProfile presets[] = {
+        {"EU",433775000,12,5,125000,433775000,12,5,125000,10},
+        {"PL",434855000,9,7,125000,434855000,9,7,125000,10},
+        {"UK",439912500,12,5,125000,439912500,12,5,125000,10}
+    };
+    for (unsigned i = 0; i < sizeof(presets) / sizeof(presets[0]); ++i) {
+        p[i] = presets[i];
+    }
     p[3]=rfCapture(l,"CUSTOM");
 }
 #endif
