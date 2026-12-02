@@ -38,3 +38,7 @@ RF profile regression: `tests/rf_profiles.cpp` covers migration, parameter valid
 PL: W rewizji [3448f739](https://github.com/sp7uto/LoRa_APRS_iGate/commit/3448f739a28d7a0248dfbc0b33e0279ae331b09f) ścieżka ESP32 przetwarza pole formularza `rfProfiles`. Osobny handler RP2350 w `src/rp2350/config_post.cpp` nie odczytuje tego pola. Zapis całego banku z WebUI na RP2350 pozostaje otwarty. Test hosta sprawdza model danych. Próba akceptacyjna na zapasowej płytce powinna porównać eksport przed zapisem i po restarcie, uwzględniając wybrany slot, etykiety, parametry wszystkich czterech slotów oraz flagi RX, TX i CAD.
 
 EN: At the linked revision the ESP32 form handler reads `rfProfiles`. The separate RP2350 POST handler does not read that field. Full-bank WebUI saving on RP2350 remains open. The host test covers the data model. For bench acceptance, compare a pre-save export with the post-reboot export, including selected slot, labels, all four parameter sets, and RX, TX and CAD flags.
+
+PL: Poprawka RP2350 przetwarza cały bank przed zapisem formularza, korzystając z tego samego walidatora co ESP32. Sprawdź również formularz ze starszego WebUI bez pola banku oraz odrzucenie niepoprawnego slotu bez modyfikacji konfiguracji. Test na płytce pozostaje otwarty.
+
+EN: The RP2350 fix validates the complete submitted bank before applying form changes, using the same validator as ESP32. Include legacy forms without a bank and rejection of an invalid slot with the prior configuration intact. Board validation is pending.

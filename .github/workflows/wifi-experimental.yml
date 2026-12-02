@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - feature/wifi-network-management
+  pull_request:
+    branches: [feature/wifi-network-management]
   workflow_dispatch:
 permissions:
   contents: read

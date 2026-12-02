@@ -19,7 +19,7 @@
 #include <ArduinoJson.h>
 #include "network_manager.h"
 #include "configuration.h"
-#include "rf_profiles_json.h"
+#include "rf_profile_form.h"
 #include "callsign_input_validation.h"
 #include "tnc_access_policy.h"
 #include "lora_utils.h"
@@ -223,29 +223,16 @@ namespace WEB_Utils {
             return defaultValue;
         };
 
-        // Validate the complete profile bank before mutating other configuration.
-        RFProfile submittedRF[4]={};
-        int submittedSlot=Config.rfSelected;
-        const bool hasRFProfiles=request->hasParam("rfProfiles",true);
+        RFProfile submittedRF[4] = {};
+        int submittedSlot = Config.rfSelected;
+        const bool hasRFProfiles = request->hasParam("rfProfiles", true);
         if (hasRFProfiles) {
-            String raw=getParamStringSafe("rfProfiles");
-            JsonDocument bank;
-            if(raw.length()>4096 || deserializeJson(bank,raw) || !rfReadBank(bank.as<JsonVariantConst>(),submittedRF,submittedSlot)) {
-                request->send(400,"text/plain","Invalid RF profile bank");return;
-            }
-            const RFProfile& chosen=submittedRF[submittedSlot-1];
-            #if defined(HAS_SX1276) || defined(HAS_SX1278)
-                const int minSF=6,maxSF=12;
-            #elif defined(HAS_LLCC68)
-                const int minSF=5,maxSF=11;
-            #else
-                const int minSF=5,maxSF=12;
-            #endif
-            if (chosen.rxSpreadingFactor<minSF || chosen.rxSpreadingFactor>maxSF || chosen.txSpreadingFactor<minSF || chosen.txSpreadingFactor>maxSF || LoRa_Utils::validPower(chosen.power)!=chosen.power) {
-                request->send(400,"text/plain","Selected RF profile is incompatible with radio SF/power limits");return;
-            }
-            if (!rfSameParameters(chosen,rfCapture(Config.loramodule,"CUSTOM")) && !request->hasParam("rfProfilesConfirmed",true)) {
-                request->send(400,"text/plain","Confirm changed RF parameters before save");return;
+            const char* error = readRFProfileForm(getParamStringSafe("rfProfiles"),
+                request->hasParam("rfProfilesConfirmed", true), rfCapture(Config.loramodule, "CUSTOM"),
+                submittedRF, submittedSlot);
+            if (error) {
+                request->send(400, "text/plain", error);
+                return;
             }
         }
         // Validate before changing any live configuration (including Wi-Fi).
