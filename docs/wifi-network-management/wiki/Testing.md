@@ -28,6 +28,13 @@ EN: Save JSON and the official firmware before testing. Use a separate test unit
 
 - PL/EN: [TNC monitoring](Configuration#tnc-monitoring--monitoring-tnc) — ESP32 session monitoring, link recovery and optional MQTT. Hardware validation pending.
 
-- PL/EN: Unified iGate / Tracker generator with separate schemas, three beacon and four RF profiles, BLE/KISS and offline import/validation. See [Configuration Generator](Configuration-Generator). Hardware validation pending. / Generator obu urządzeń, profile i walidacja; testy sprzętowe oczekują.
+- PL: W generatorze wybierz firmware docelowy. Tracker CA2RXU ma trzy profile APRS, fork SP7UTO obsługuje cztery. Osobną tablicę stanowią cztery profile radiowe Trackera. Bank iGate zawiera cztery sloty z parametrami RX i TX. [Generator i migracja](Configuration-Generator).
+- EN: Select the target firmware in the generator. The CA2RXU Tracker has three APRS beacon profiles and the SP7UTO fork supports four. The four Tracker radio profiles use a separate array. The iGate RF bank has four slots with independent RX and TX parameters. [Generator and migration](Configuration-Generator).
 
 RF profile regression: `tests/rf_profiles.cpp` covers migration, parameter validation, selection and global RX/TX/CAD preservation. Physical: backup, verify CUSTOM after upgrade, switch to PL, reboot, check RX/TX flags and RF, restore. Hardware tests pending.
+
+## Zapis banku przez WebUI / Saving the RF bank from the WebUI
+
+PL: W rewizji [3448f739](https://github.com/sp7uto/LoRa_APRS_iGate/commit/3448f739a28d7a0248dfbc0b33e0279ae331b09f) ścieżka ESP32 przetwarza pole formularza `rfProfiles`. Osobny handler RP2350 w `src/rp2350/config_post.cpp` nie odczytuje tego pola. Zapis całego banku z WebUI na RP2350 pozostaje otwarty. Test hosta sprawdza model danych. Próba akceptacyjna na zapasowej płytce powinna porównać eksport przed zapisem i po restarcie, uwzględniając wybrany slot, etykiety, parametry wszystkich czterech slotów oraz flagi RX, TX i CAD.
+
+EN: At the linked revision the ESP32 form handler reads `rfProfiles`. The separate RP2350 POST handler does not read that field. Full-bank WebUI saving on RP2350 remains open. The host test covers the data model. For bench acceptance, compare a pre-save export with the post-reboot export, including selected slot, labels, all four parameter sets, and RX, TX and CAD flags.
